@@ -2,7 +2,7 @@ import "dotenv/config";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { catalogFeedSchema } from "@vivaion/empresas-contracts";
+import { parseInstitutionalFeed } from "@vivaion/empresas-contracts";
 import { config } from "../src/config.js";
 import { pool } from "../src/db.js";
 import { assertIsolatedDatabaseUrl } from "../src/domain/dbTarget.js";
@@ -14,20 +14,8 @@ assertIsolatedDatabaseUrl(config.databaseUrl);
 const officialFile = resolve(process.cwd(), "../data/catalog-v1.json");
 const raw = await readFile(officialFile, "utf8");
 if (raw.length > 3_000_000) throw new Error("Catalog response too large");
-const sourceFeed = JSON.parse(raw) as { products?: Array<Record<string, unknown>> };
-// The published institutional feed omits nullable/unknown fields. Normalize
-// those omissions to the contract's explicit null/unspecified values.
-const normalized = {
-  ...(JSON.parse(raw) as Record<string, unknown>),
-  products: (sourceFeed.products ?? []).map((product) => ({
-    ...product,
-    audienceRestrictions: product.audienceRestrictions ?? null,
-    workload: product.workload ?? null,
-    imageUrl: product.imageUrl ?? null,
-    deliveryMode: product.deliveryMode ?? "unspecified",
-  })),
-};
-const feed = catalogFeedSchema.parse(normalized);
+// The published feed omits unknown fields; the contract maps them to null/unspecified.
+const feed = parseInstitutionalFeed(JSON.parse(raw));
 if (!feed.products.length) throw new Error("Refusing to sync an empty official catalog");
 const ids = feed.products.map((product) => product.id);
 const digest = createHash("sha256").update(raw).digest("hex");

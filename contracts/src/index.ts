@@ -44,3 +44,31 @@ export const catalogFeedSchema = z.object({
 
 export type CatalogProduct = z.infer<typeof catalogProductSchema>;
 export type CatalogFeed = z.infer<typeof catalogFeedSchema>;
+
+/**
+ * The institutional site omits unknown optional fields instead of sending null.
+ * Map those omissions to the contract's explicit values before strict parsing.
+ * Only absent (undefined) values are filled; anything present is validated as-is.
+ */
+export function normalizeInstitutionalFeed(input: unknown): unknown {
+  if (!input || typeof input !== "object" || !Array.isArray((input as { products?: unknown }).products)) return input;
+  const feed = input as { products: unknown[] } & Record<string, unknown>;
+  return {
+    ...feed,
+    products: feed.products.map((product) => {
+      if (!product || typeof product !== "object") return product;
+      const item = product as Record<string, unknown>;
+      return {
+        ...item,
+        audienceRestrictions: item.audienceRestrictions === undefined ? null : item.audienceRestrictions,
+        workload: item.workload === undefined ? null : item.workload,
+        imageUrl: item.imageUrl === undefined ? null : item.imageUrl,
+        deliveryMode: item.deliveryMode === undefined ? "unspecified" : item.deliveryMode,
+      };
+    }),
+  };
+}
+
+export function parseInstitutionalFeed(input: unknown): CatalogFeed {
+  return catalogFeedSchema.parse(normalizeInstitutionalFeed(input));
+}

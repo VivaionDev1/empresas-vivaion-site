@@ -23,3 +23,13 @@ test("rejects duplicate products and prices in editorial feed", () => {
 test("rejects foreign canonical domains", () => {
   assert.equal(catalogFeedSchema.safeParse({ schemaVersion: 1, generatedAt: new Date().toISOString(), products: [{ ...product, canonicalUrl: "https://external.invalid/x" }] }).success, false);
 });
+
+test("normalizes fields omitted by the institutional feed", async () => {
+  const { parseInstitutionalFeed } = await import("../src/index.ts");
+  const { audienceRestrictions, workload, imageUrl, deliveryMode, ...omitted } = product;
+  const feed = parseInstitutionalFeed({ schemaVersion: 1, generatedAt: new Date().toISOString(), products: [omitted] });
+  assert.equal(feed.products[0].imageUrl, null);
+  assert.equal(feed.products[0].workload, null);
+  assert.equal(feed.products[0].deliveryMode, "unspecified");
+  assert.throws(() => parseInstitutionalFeed({ schemaVersion: 1, generatedAt: new Date().toISOString(), products: [{ ...omitted, price: 1 }] }));
+});

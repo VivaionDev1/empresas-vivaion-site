@@ -12,14 +12,15 @@ after(async () => { await pool.end(); });
 
 async function unverifiedRegistration() {
   const email = randomUUID() + "@example.test";
+  const cnpj = makeCnpj();
   const result = await request(app).post("/api/auth/register").set("Origin",origin).send({
-    companyName:"Empresa aguardando confirmacao",cnpj:makeCnpj(),
+    companyName:"Empresa aguardando confirmacao",cnpj,
     fullName:"Representante Pendente",email,password:"SenhaForteDeTeste123!?"
   });
   assert.equal(result.status,201,JSON.stringify(result.body));
   const first = getTestMail(email,"verify_email");
   assert.ok(first?.token);
-  return { email, token:first.token };
+  return { email, cnpj, token:first.token };
 }
 
 test("resending confirmation invalidates the previous token without exposing account state", async () => {
@@ -54,7 +55,7 @@ test("expired confirmation is rejected and does not authenticate the applicant",
   const reply = await request(app).post("/api/auth/verify-email").set("Origin",origin).send({token:account.token});
   assert.equal(reply.status,400);
   const login = await request(app).post("/api/auth/login").set("Origin",origin)
-    .send({email:account.email,password:"SenhaForteDeTeste123!?"});
+    .send({cnpj:account.cnpj,email:account.email,password:"SenhaForteDeTeste123!?"});
   assert.equal(login.status,403);
   assert.equal(login.headers["set-cookie"],undefined);
 });

@@ -11,6 +11,8 @@
     "test:integration": "node --import tsx --test test/integration/*.test.ts",
     "db:migrate": "tsx scripts/migrate.ts",
     "catalog:sync": "tsx scripts/sync-catalog.ts",
+    "catalog:sync-local": "tsx scripts/sync-catalog-local.ts",
+    "prices:sync-local": "tsx scripts/sync-prices-local.ts",
     "start": "node dist/src/server.js",
     "company:review": "tsx scripts/review-company.ts",
     "tokens:cleanup": "tsx scripts/cleanup-tokens.ts"

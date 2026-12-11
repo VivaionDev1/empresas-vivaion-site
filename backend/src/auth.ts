@@ -1,4 +1,5 @@
 import { Router, type Request, type Response, type NextFunction, type RequestHandler } from "express";
+import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { pool } from "./db.js";
 import { config } from "./config.js";
@@ -81,14 +82,16 @@ const registerSchema = z.object({
   cnpj: z.string().trim().min(14).max(22),
   fullName: z.string().trim().min(3).max(140),
   email: z.string().trim().email().max(254).transform((e) => e.toLowerCase()),
-  password: z.string().min(12).max(128),
+  password: z.string().min(15).max(128),
 }).strict();
 const loginSchema = z.object({
+  cnpj: z.string().trim().min(14).max(22),
   email: z.string().trim().email().max(254).transform((e) => e.toLowerCase()),
   password: z.string().min(1).max(128)
 }).strict();
 
 export const authRouter = Router();
+const loginLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 8, standardHeaders: "draft-8", legacyHeaders: false, skipSuccessfulRequests: true, skip: () => config.nodeEnv === "test" });
 authRouter.post("/register", async (req, res, next) => {
   const validation = registerSchema.safeParse(req.body);
   if (!validation.success) { res.status(400).json({ error: "invalid_data", message: "Revise os dados informados." }); return; }
@@ -128,25 +131,31 @@ authRouter.post("/register", async (req, res, next) => {
   }
 });
 
-authRouter.post("/login", async (req, res, next) => {
+authRouter.post("/login", loginLimiter, async (req, res, next) => {
   const validation = loginSchema.safeParse(req.body);
-  if (!validation.success) { res.status(400).json({ error: "invalid_data", message: "Informe e-mail e senha." }); return; }
+  if (!validation.success) { res.status(400).json({ error: "invalid_data", message: "Informe CNPJ, e-mail e senha." }); return; }
+  const cnpj = normalizeCnpj(validation.data.cnpj);
+  if (!isValidCnpj(cnpj)) { res.status(401).json({ error: "invalid_credentials", message: "CNPJ, e-mail ou senha inválidos." }); return; }
   try {
     const result = await pool.query<AuthRow>(`
       SELECT a.id AS account_id,a.email,a.full_name,a.password_hash,c.id AS company_id,c.cnpj,
              c.legal_name,c.status AS company_status,m.role,a.email_verified_at
       FROM accounts a JOIN memberships m ON m.account_id=a.id
       JOIN companies c ON c.id=m.company_id
-      WHERE a.email=$1 AND a.is_active=TRUE
-      ORDER BY m.created_at ASC LIMIT 1
-    `, [validation.data.email]);
+      WHERE a.email=$1 AND c.cnpj=$2 AND a.is_active=TRUE
+      LIMIT 1
+    `, [validation.data.email,cnpj]);
     const account = result.rows[0];
     // Run a real password hash even for unknown accounts, reducing timing leaks.
-    const fallbackHash = "scrypt$7f7e6f7e5f7e6f7e5f7e6f7e5f7e6f7e$" + "00".repeat(64);
+    const fallbackHash = "scrypt$32768$8$1$7f7e6f7e5f7e6f7e5f7e6f7e5f7e6f7e$" + "00".repeat(64);
     const valid = await verifyPassword(validation.data.password, account?.password_hash ?? fallbackHash);
-    if (!account || !valid) { res.status(401).json({ error: "invalid_credentials", message: "E-mail ou senha inválidos." }); return; }
+    if (!account || !valid) { res.status(401).json({ error: "invalid_credentials", message: "CNPJ, e-mail ou senha inválidos." }); return; }
     if (!account.email_verified_at) { res.status(403).json({ error: "email_unverified", message: "Confirme seu e-mail antes de entrar. Você pode solicitar um novo link de confirmação." }); return; }
     if (account.company_status === "suspended") { res.status(403).json({ error: "company_suspended", message: "Acesso empresarial suspenso." }); return; }
+    if (!account.password_hash?.startsWith("scrypt$32768$8$1$")) {
+      const upgradedHash = await hashPassword(validation.data.password);
+      await pool.query("UPDATE accounts SET password_hash=$1 WHERE id=$2", [upgradedHash,account.account_id]);
+    }
     const token = createSessionToken();
     await pool.query(`INSERT INTO sessions(account_id,company_id,token_hash,expires_at) VALUES($1,$2,$3,NOW()+INTERVAL '7 days')`, [account.account_id, account.company_id, hashSessionToken(token)]);
     setSessionCookie(res, token);
@@ -163,7 +172,7 @@ const oneTimeTokenSchema = z.object({
 }).strict();
 const resetSchema = z.object({
   token: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
-  password: z.string().min(12).max(128)
+  password: z.string().min(15).max(128)
 }).strict();
 
 async function issueActionToken(accountId: string, purpose: "verify_email" | "reset_password") {

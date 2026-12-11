@@ -18,15 +18,16 @@ export function makeCnpj(): string {
 
 export async function register(companyName: string) {
   const email = randomUUID() + "@example.test";
+  const cnpj = makeCnpj();
   const response = await request(app).post("/api/auth/register").set("Origin", origin).send({
-    companyName, cnpj: makeCnpj(), fullName: "Pessoa Responsavel",
+    companyName, cnpj, fullName: "Pessoa Responsavel",
     email, password: "UmaSenhaForte123456!?"
   });
   assert.equal(response.status, 201, JSON.stringify(response.body));
   assert.equal(response.body.status, "pending");
   assert.equal(response.headers["set-cookie"], undefined, "Unverified accounts receive no session cookie");
   const before = await request(app).post("/api/auth/login").set("Origin", origin)
-    .send({email, password:"UmaSenhaForte123456!?"});
+    .send({cnpj,email, password:"UmaSenhaForte123456!?"});
   assert.equal(before.status,403);
   assert.equal(before.body.error,"email_unverified");
   const mail = getTestMail(email,"verify_email");
@@ -36,10 +37,10 @@ export async function register(companyName: string) {
   const replay = await request(app).post("/api/auth/verify-email").set("Origin",origin).send({token:mail.token});
   assert.equal(replay.status,400);
   const login = await request(app).post("/api/auth/login").set("Origin",origin)
-    .send({email, password:"UmaSenhaForte123456!?"});
+    .send({cnpj,email, password:"UmaSenhaForte123456!?"});
   assert.equal(login.status,200,JSON.stringify(login.body));
   const cookies = login.headers["set-cookie"];
   assert.ok(Array.isArray(cookies) && cookies.length > 0);
-  return { cookie: String(cookies[0]).split(";")[0], email, companyName };
+  return { cookie: String(cookies[0]).split(";")[0], email, cnpj, companyName };
 }
 

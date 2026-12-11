@@ -11,6 +11,13 @@ after(async () => { await pool.end(); });
 test("companies cannot see each other's membership, orders or sessions", async () => {
   const a = await register("Empresa A Desenvolvimento");
   const b = await register("Empresa B Desenvolvimento");
+  const crossCompanyLogin = await request(app).post("/api/auth/login").set("Origin",origin)
+    .send({cnpj:b.cnpj,email:a.email,password:"UmaSenhaForte123456!?"});
+  assert.equal(crossCompanyLogin.status,401);
+  const cnpjScopedLogin = await request(app).post("/api/auth/login").set("Origin",origin)
+    .send({cnpj:a.cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,"$1.$2.$3/$4-$5"),email:a.email,password:"UmaSenhaForte123456!?"});
+  assert.equal(cnpjScopedLogin.status,200);
+  assert.equal(cnpjScopedLogin.body.company.cnpj,a.cnpj);
   const unauth = await request(app).get("/api/orders");
   assert.equal(unauth.status,401);
 

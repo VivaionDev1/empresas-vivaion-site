@@ -1,15 +1,17 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
+const isLive = import.meta.env.PUBLIC_SITE_LIVE === "true";
+const authEnabled = isLive || import.meta.env.PUBLIC_EMAIL_ACTIONS_ENABLED === "true";
 ---
 <SiteLayout title="Redefinir senha" description="Defina uma nova senha para sua conta Vivaion Empresas." noindex>
   <section class="section"><div class="container" style="max-width:740px">
-    <div class="form-panel"><span class="eyebrow">Nova senha</span><h2>Redefinir acesso</h2><p>Escolha uma senha com pelo menos 12 caracteres. O link pode ser utilizado uma única vez.</p>
-      <form id="reset-form" class="form-grid">
-        <label class="field field--wide">Nova senha<input type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password" required /></label>
-        <label class="field field--wide">Confirmar nova senha<input type="password" name="confirmation" minlength="12" maxlength="128" autocomplete="new-password" required /></label>
+    <div class="form-panel"><span class="eyebrow">Nova senha</span><h2>Redefinir acesso</h2><p>{authEnabled ? "Escolha uma senha com pelo menos 15 caracteres. O link pode ser utilizado uma única vez." : "A redefinição de senha ficará disponível quando a autenticação empresarial estiver homologada."}</p>
+      {authEnabled ? <form id="reset-form" class="form-grid">
+        <label class="field field--wide">Nova senha<input type="password" name="password" minlength="15" maxlength="128" autocomplete="new-password" required /></label>
+        <label class="field field--wide">Confirmar nova senha<input type="password" name="confirmation" minlength="15" maxlength="128" autocomplete="new-password" required /></label>
         <div id="reset-status" class="form-feedback" role="status" aria-live="polite"></div>
         <div class="form-submit"><a class="inline-link" href="/recuperar-acesso/">Solicitar outro link</a><button type="submit" class="button button--primary">Redefinir senha</button></div>
-      </form>
+      </form> : <div class="notice notice--info">Nenhuma senha será solicitada nesta prévia. <a href="/catalogo/" class="inline-link">Voltar ao catálogo →</a></div>}
     </div>
   </div></section>
 </SiteLayout>

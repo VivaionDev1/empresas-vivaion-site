@@ -32,9 +32,9 @@ test("password recovery is generic, single-use and revokes all sessions", async 
   const expiredSession = await request(app).get("/api/auth/me").set("Cookie",created.cookie);
   assert.equal(expiredSession.status,401);
   const oldLogin = await request(app).post("/api/auth/login").set("Origin",origin)
-    .send({email:created.email,password:"UmaSenhaForte123456!?"});
+    .send({cnpj:created.cnpj,email:created.email,password:"UmaSenhaForte123456!?"});
   assert.equal(oldLogin.status,401);
   const newLogin = await request(app).post("/api/auth/login").set("Origin",origin)
-    .send({email:created.email,password:"UmaSenhaNova123456!?"});
+    .send({cnpj:created.cnpj,email:created.email,password:"UmaSenhaNova123456!?"});
   assert.equal(newLogin.status,200);
 });

@@ -48,8 +48,8 @@ Consulte `docs/deploy.md`. Não habilite `PUBLIC_SITE_LIVE=true`, `CORPORATE_PRI
 | Monorepo, CI, contratos | Implementada, aguardando CI |
 | Identidade e páginas públicas | Implementadas, aguardando revisão visual |
 | Catálogo via JSON | Consumidor implementado; endpoint ainda pendente |
-| Autenticação e CNPJ | Base implementada; verificação cadastral, recuperação e MFA pendentes |
-| Descontos | Motor de cálculo implementado; sem política ativa |
+| Autenticação e CNPJ | Login escopado por CNPJ implementado; relay de e-mail, revisão empresarial e MFA ainda pendentes |
+| Descontos | Faixas habilitadas no carrinho informativo do HML; pagamentos seguem desativados |
 | Pagamento | Modelagem inicial; checkout e webhook desativados |
 | Vagas e matrículas | Modelagem e visualização; atribuição desativada |
 | Publicação | Não realizada |
@@ -60,5 +60,6 @@ Consulte `docs/deploy.md`. Não habilite `PUBLIC_SITE_LIVE=true`, `CORPORATE_PRI
 - O cadastro não entrega sessão antes da verificação de e-mail, que usa link de uso único válido por 24 horas.
 - Recuperação de senha via token de uso único válido por 30 minutos, com revogação das sessões anteriores.
 - **Sem provedor de e-mail configurado, o cadastro e a recuperação respondem 503.** Isso é intencional. Configurar um relay HTTPS transacional autorizado antes de homologar essas funcionalidades.
-- A verificação de e-mail não aprova o CNPJ nem o representante, e a política de preços segue desativada.
+- Login empresarial exige CNPJ, e-mail confirmado e senha; o CNPJ identifica a empresa e não funciona como fator secreto. Senhas novas usam scrypt reforçado; tentativas inválidas são limitadas por IP.
+- A verificação de e-mail não aprova o CNPJ nem o representante. O carrinho HML fornece apenas prévia de preços e não permite pagamento.
 - Testes de integração foram ampliados, sem publicar ou migrar bancos existentes.

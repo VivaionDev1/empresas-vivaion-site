@@ -9,10 +9,11 @@ export function calculateQuote(lines: PriceInput[], baseDiscountBps: number, tie
   if (![baseDiscountBps, ...tiers.map((tier) => tier.discountBps)].every((n) => Number.isInteger(n) && n >= 0 && n <= 10000)) throw new Error("Invalid discounts");
   if (tiers.some((tier) => !Number.isSafeInteger(tier.minimumSeats) || tier.minimumSeats < 1)) throw new Error("Invalid tier minimum");
   for (const item of lines) {
-    if (!item.productId || !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 1000 ||
+    if (!item.productId || !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 50 ||
         !Number.isSafeInteger(item.unitPriceCents) || item.unitPriceCents <= 0 || item.unitPriceCents > 1e9) throw new Error("Invalid cart item");
   }
   const quantity = lines.reduce((sum, item) => sum + item.quantity, 0);
+  if (quantity > 50) throw new Error("Cart exceeds the maximum of 50 units");
   const volume = Math.max(0, ...tiers.filter((tier) => quantity >= tier.minimumSeats).map((tier) => tier.discountBps));
   const discountBps = Math.max(baseDiscountBps, volume);
   const resultLines: PriceLine[] = lines.map((item) => {

@@ -1,13 +1,62 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
+import PageHero from "../components/PageHero.astro";
+const steps = [
+  { n: "01", title: "Explore o catálogo", text: "Busque por profissão, tema ou formato. Cada formação mostra público, carga horária, módulos e docentes antes de qualquer decisão.", tag: "Livre, sem cadastro", mock: ["Fonoaudiologia", "Disfagia", "EAD"] },
+  { n: "02", title: "Monte o plano da equipe", text: "Defina quantas vagas quer em cada formação. O desconto da turma aparece na hora e vale para o plano inteiro.", tag: "Salvo no seu navegador", mock: ["3 vagas", "+2 vagas", "20% de desconto"] },
+  { n: "03", title: "Cadastre e verifique a empresa", text: "Informe CNPJ e dados do representante. Confirme o e-mail e a equipe valida a representação legal.", tag: "CNPJ verificado", mock: ["Conta criada", "E-mail confirmado", "Empresa verificada"] },
+  { n: "04", title: "Receba a proposta", text: "Envie o plano pelo painel ou pelo WhatsApp. A equipe confirma elegibilidade, valores, prazos e responde por escrito.", tag: "Sem cobrança automática", mock: ["Solicitada", "Em análise", "Aprovada"] },
+  { n: "05", title: "Distribua as vagas", text: "Com a contratação confirmada, as vagas aparecem no painel e são atribuídas às pessoas da equipe.", tag: "Acompanhamento no painel", mock: ["Ana · Matriculada", "Bruno · Atribuída", "Carla · Disponível"] },
+];
+const faq = [
+  ["Montar o plano gera alguma cobrança?", "Não. O plano e o pedido de proposta são gratuitos. Pagamento só acontece depois que você aprova a proposta formal."],
+  ["Posso misturar pós-graduação, formação e curso livre?", "Sim. Todas as vagas do plano somam para a faixa de desconto, independentemente do tipo de formação."],
+  ["Os colaboradores precisam cumprir pré-requisitos?", "Sim. Cada formação mantém seus requisitos acadêmicos de ingresso. A equipe confirma a elegibilidade antes da matrícula."],
+  ["Quantas vagas posso pedir?", "Até 50 vagas por formação e 30 formações por plano. Para volumes maiores, fale com a equipe para uma proposta sob medida."],
+  ["Preciso de cadastro para simular?", "Não. O catálogo, o simulador e o plano funcionam sem conta. O cadastro com CNPJ é necessário para a proposta formal."],
+];
 ---
-<SiteLayout title="Como funciona" description="Entenda a jornada da empresa: cadastro, verificação, proposta, pagamento e atribuição de vagas.">
-  <section class="page-hero"><div class="container"><span class="eyebrow eyebrow--light">Jornada empresarial</span><h1>Um processo claro, do cadastro ao conhecimento.</h1><p>A experiência Vivaion Empresas foi organizada para facilitar a decisão de compra e a gestão da capacitação, respeitando cada etapa de validação.</p></div></section>
-  <section class="section"><div class="container"><div class="step-grid">
-    <article class="step-card"><b>01</b><h3>Cadastre sua empresa</h3><p>Informe CNPJ, dados do representante e contato para iniciar a solicitação.</p></article>
-    <article class="step-card"><b>02</b><h3>Escolha as formações</h3><p>Conheça os cursos disponíveis e selecione os programas de interesse.</p></article>
-    <article class="step-card"><b>03</b><h3>Valide as condições</h3><p>Confirme elegibilidade, proposta comercial e disponibilização das vagas.</p></article>
-    <article class="step-card"><b>04</b><h3>Organize os participantes</h3><p>Após confirmação da contratação, distribua as vagas conforme o fluxo homologado.</p></article>
+<SiteLayout title="Como funciona" description="Entenda a jornada da empresa: catálogo, plano da equipe, verificação, proposta e distribuição de vagas.">
+  <PageHero eyebrow="Jornada empresarial" title="Do interesse à turma matriculada, sem planilhas." lead="Cinco passos claros, com você no controle de cada decisão. Nada é cobrado até a proposta ser aprovada.">
+    <div slot="actions" class="action-row"><a class="button button--light" href="/catalogo/">Começar pelo catálogo <span aria-hidden="true">→</span></a><a class="button button--white-outline" href="#faq">Dúvidas frequentes</a></div>
+    <ol class="mini-journey" aria-hidden="true">{steps.map((s) => <li><b>{s.n}</b>{s.title}</li>)}</ol>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <ol class="timeline" id="timeline">
+        <span class="timeline__track" aria-hidden="true"><span class="timeline__fill" id="timeline-fill"></span></span>
+        {steps.map((s) => (
+          <li class="timeline__step" data-reveal>
+            <span class="timeline__dot">{s.n}</span>
+            <div class="timeline__copy"><span class="chip">{s.tag}</span><h2>{s.title}</h2><p>{s.text}</p></div>
+            <div class="timeline__mock" aria-hidden="true">{s.mock.map((m, i) => <span style={`--i:${i}`}>{m}</span>)}</div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--soft" id="faq">
+    <div class="container faq-layout">
+      <div data-reveal><span class="eyebrow">Dúvidas frequentes</span><h2>Perguntas que as empresas fazem.</h2><p class="section-intro">Não encontrou a sua? A equipe responde pelo WhatsApp.</p><a class="button button--outline" href="/contato/">Falar com a equipe</a></div>
+      <div class="faq" data-reveal>{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    </div>
+  </section>
+
+  <section class="section"><div class="container"><div class="cta-banner cta-banner--glow" data-reveal>
+    <div><span class="eyebrow eyebrow--light">Vamos começar?</span><h2>O desenvolvimento da sua equipe começa com uma escolha.</h2><p>Monte o plano agora ou peça para a equipe montar com você.</p></div>
+    <div class="action-row"><a href="/#builder" class="button button--light">Abrir simulador</a><a href="/contato/" class="button button--white-outline">Entrar em contato</a></div>
   </div></div></section>
-  <section class="section section--soft"><div class="container"><div class="cta-banner"><div><span class="eyebrow eyebrow--light">Vamos conversar?</span><h2>O desenvolvimento da sua equipe começa com uma escolha.</h2><p>Nossa equipe pode ajudar a avaliar as possibilidades para a sua organização.</p></div><a href="/contato/" class="button button--light">Entrar em contato</a></div></div></section>
 </SiteLayout>
+<script>
+  const timeline = document.querySelector<HTMLElement>("#timeline"); const fill = document.querySelector<HTMLElement>("#timeline-fill");
+  const steps = [...document.querySelectorAll<HTMLElement>(".timeline__step")];
+  const update = () => {
+    if (!timeline || !fill) return;
+    const r = timeline.getBoundingClientRect(); const mid = innerHeight * 0.55;
+    fill.style.transform = `scaleY(${Math.min(1, Math.max(0, (mid - r.top) / r.height))})`;
+    steps.forEach((s) => s.classList.toggle("is-active", s.getBoundingClientRect().top < mid));
+  };
+  addEventListener("scroll", update, { passive: true }); addEventListener("resize", update); update();
+</script>

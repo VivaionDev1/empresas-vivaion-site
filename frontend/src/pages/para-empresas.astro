@@ -1,12 +1,91 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
+import PageHero from "../components/PageHero.astro";
+import { professions } from "../lib/plan";
+const personas = [
+  { id: "equipes", icon: "◎", label: "Para equipes", title: "Capacite a equipe inteira com um único plano.", text: "Escolha as formações, defina quantas pessoas vão estudar em cada uma e veja o desconto da turma subir conforme o plano cresce. A proposta chega pronta para aprovação interna.", points: ["Vagas em formações diferentes somam para o desconto", "Uma proposta só para todo o grupo", "Acompanhamento das vagas no painel da empresa"], cta: { href: "/catalogo/", label: "Montar o plano da equipe" } },
+  { id: "rh", icon: "✦", label: "Para o RH", title: "Trilhas de desenvolvimento sem planilhas.", text: "Filtre por profissão, tema e formato para desenhar trilhas coerentes com cada função. Compartilhe o resumo do plano com a liderança e acompanhe solicitações e vagas num só lugar.", points: ["Filtros por profissão, tema, formato e disponibilidade", "Resumo do plano para copiar e compartilhar", "Histórico de propostas no painel"], cta: { href: "/catalogo/", label: "Explorar por profissão" } },
+  { id: "gestores", icon: "↗", label: "Para empresários", title: "Invista na sua própria formação e na da liderança.", text: "Pós-graduações, formações e cursos livres com docentes que atuam na prática. Ideal para quem lidera clínicas, escolas e consultórios e quer elevar o padrão de atendimento.", points: ["Programas com pré-requisitos claros", "Carga horária, módulos e docentes visíveis antes de decidir", "Condições corporativas também para turmas pequenas"], cta: { href: "/contato/", label: "Conversar com a equipe" } },
+];
 ---
 <SiteLayout title="Para empresas" description="Capacite colaboradores com a experiência Vivaion Empresas.">
-  <section class="page-hero"><div class="container"><span class="eyebrow eyebrow--light">Capacitação estratégica</span><h1>Conhecimento que acompanha a evolução da sua empresa.</h1><p>Para quem deseja investir em si, fortalecer lideranças ou capacitar equipes com formações orientadas à prática.</p></div></section>
-  <section class="section"><div class="container"><div class="section-head"><div><span class="eyebrow">Duas jornadas, um objetivo</span><h2>Um caminho para cada necessidade.</h2></div></div><div class="feature-grid">
-    <article class="feature-card"><span class="feature-card__icon" aria-hidden="true">↗</span><h3>Para empresários</h3><p>Estude para ampliar competências de gestão, liderança e atuação profissional, conforme a elegibilidade de cada formação.</p><p style="margin-top:20px"><a class="inline-link" href="/catalogo/">Explorar cursos →</a></p></article>
-    <article class="feature-card"><span class="feature-card__icon" aria-hidden="true">◎</span><h3>Para equipes</h3><p>Estruture a capacitação de profissionais, organize matrículas e solicite condições corporativas por quantidade.</p><p style="margin-top:20px"><a class="inline-link" href="/cadastro/">Cadastrar empresa →</a></p></article>
-    <article class="feature-card"><span class="feature-card__icon" aria-hidden="true">✦</span><h3>Para o RH</h3><p>Tenha um ponto de partida para planejar trilhas de desenvolvimento e acompanhar a utilização de vagas adquiridas.</p><p style="margin-top:20px"><a class="inline-link" href="/contato/">Conversar com a Vivaion →</a></p></article>
+  <PageHero eyebrow="Capacitação estratégica" title="Conhecimento que acompanha a evolução da sua empresa." lead="Para quem quer fortalecer lideranças ou capacitar equipes com formações orientadas à prática, com proposta única e desconto por volume.">
+    <div slot="actions" class="action-row"><a class="button button--light" href="/catalogo/">Ver formações <span aria-hidden="true">→</span></a><a class="button button--white-outline" href="/como-funciona/">Como funciona</a></div>
+    <div class="pulse-board" id="pulse-board" aria-label="O catálogo em números">
+      <div class="pulse-board__item"><strong data-count="total">—</strong><span>formações disponíveis</span></div>
+      <div class="pulse-board__item"><strong data-count="pos">—</strong><span>pós-graduações</span></div>
+      <div class="pulse-board__item"><strong data-count="themes">—</strong><span>áreas temáticas</span></div>
+      <div class="pulse-board__item"><strong data-count="max">—</strong><span>de desconto máximo por turma</span></div>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head" data-reveal><div><span class="eyebrow">Um caminho para cada necessidade</span><h2>Para quem você está planejando?</h2></div></div>
+      <div class="persona" data-reveal>
+        <div class="persona__tabs" role="tablist" aria-label="Perfis">
+          {personas.map((p, i) => <button type="button" role="tab" id={`tab-${p.id}`} aria-controls={`panel-${p.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}><span aria-hidden="true">{p.icon}</span>{p.label}</button>)}
+        </div>
+        {personas.map((p, i) => (
+          <div class="persona__panel" role="tabpanel" id={`panel-${p.id}`} aria-labelledby={`tab-${p.id}`} hidden={i !== 0}>
+            <div><h3>{p.title}</h3><p>{p.text}</p><a class="button button--primary" href={p.cta.href}>{p.cta.label} <span aria-hidden="true">→</span></a></div>
+            <ul class="persona__points">{p.points.map((pt) => <li>{pt}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section-head" data-reveal><div><span class="eyebrow">Por área de atuação</span><h2>Comece pela profissão da sua equipe.</h2></div><a class="inline-link" href="/catalogo/">Ver todo o catálogo →</a></div>
+      <div class="prof-grid" id="prof-grid" data-reveal>
+        {professions.map((p, i) => <a class="prof-tile" href={`/catalogo/?prof=${p.id}`} data-prof={p.id} style={`--i:${i}`}><strong>{p.label}</strong><small data-prof-count>Ver formações →</small></a>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <div data-reveal><span class="eyebrow">Institucional e humano</span><h2>Formação para profissionais que fazem a diferença.</h2><p class="section-intro">A Vivaion conecta saúde, educação, comunicação, psicologia e outras áreas de desenvolvimento. Cada curso mantém seus pré-requisitos acadêmicos, e a equipe confirma a elegibilidade antes de qualquer matrícula.</p><a class="button button--primary" href="/beneficios/">Conhecer os benefícios</a></div>
+      <div class="orbit" aria-hidden="true" data-reveal>
+        <div class="orbit__core">Sua equipe</div>
+        <span style="--a:0deg">Fonoaudiologia</span><span style="--a:60deg">Psicologia</span><span style="--a:120deg">Educação</span><span style="--a:180deg">Saúde</span><span style="--a:240deg">Liderança</span><span style="--a:300deg">Inclusão</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section"><div class="container"><div class="cta-banner cta-banner--glow" data-reveal>
+    <div><span class="eyebrow eyebrow--light">Próximo passo</span><h2>Monte um plano em dois minutos.</h2><p>Use o simulador da página inicial ou explore o catálogo e adicione vagas. Nada é cobrado nesta etapa.</p></div>
+    <div class="action-row"><a href="/#builder" class="button button--light">Abrir simulador</a><a href="/contato/" class="button button--white-outline">Falar com a equipe</a></div>
   </div></div></section>
-  <section class="section section--soft"><div class="container split"><div><span class="eyebrow">Institucional e humano</span><h2>Formação para profissionais que fazem a diferença.</h2><p class="section-intro">A atuação da Vivaion conecta saúde, educação, comunicação, psicologia e outras áreas de desenvolvimento. Cada curso mantém seus pré-requisitos acadêmicos.</p><a class="button button--primary" href="/como-funciona/">Como funciona</a></div><div class="illustration-panel" aria-hidden="true"><div class="stack-card stack-card--a"><small>Desenvolvimento profissional</small><strong>Formações com contexto e aplicação</strong><span class="chip">Conhecimento</span></div><div class="stack-card stack-card--b"><small>Empresas e equipes</small><strong>Mais clareza para a decisão</strong><span class="chip">Planejamento</span></div></div></div></section>
 </SiteLayout>
+<script>
+  import { loadCatalog, ladder, percent, matchesProfession } from "../lib/plan";
+  // Accessible tabs.
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>(".persona__tabs [role=tab]")];
+  const select = (tab: HTMLButtonElement) => tabs.forEach((t) => {
+    const on = t === tab; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute("aria-controls")!)!.hidden = !on;
+  });
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => select(t));
+    t.addEventListener("keydown", (e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return; const next = tabs[(i + d + tabs.length) % tabs.length]; select(next); next.focus(); });
+  });
+  const countUp = (node: Element, to: number, suffix = "") => {
+    const start = performance.now();
+    const tick = (now: number) => { const k = Math.min(1, (now - start) / 900); node.textContent = `${Math.round(to * (1 - (1 - k) ** 3))}${suffix}`; if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  };
+  loadCatalog().then((state) => {
+    const themes = new Set(state.products.flatMap((p) => p.themes ?? []));
+    const max = Math.max(0, ...ladder(state).map((t) => t.discountBps));
+    const set = (k: string, v: number, s = "") => { const n = document.querySelector(`[data-count="${k}"]`); if (n) countUp(n, v, s); };
+    set("total", state.products.length); set("pos", state.products.filter((p) => p.kind === "pos").length); set("themes", themes.size);
+    const maxNode = document.querySelector('[data-count="max"]'); if (maxNode) maxNode.textContent = max ? `até ${percent(max)}` : "—";
+    document.querySelectorAll<HTMLElement>("[data-prof]").forEach((tile) => {
+      const n = state.products.filter((p) => matchesProfession(p, tile.dataset.prof!)).length;
+      const small = tile.querySelector("[data-prof-count]"); if (small) small.textContent = `${n} ${n === 1 ? "formação" : "formações"} →`;
+    });
+  }).catch(() => {});
+</script>

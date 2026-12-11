@@ -1,12 +1,91 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
+import PageHero from "../components/PageHero.astro";
 ---
-<SiteLayout title="Benefícios corporativos" description="Conheça os benefícios planejados para CNPJs verificados e capacitação de equipes.">
-  <section class="page-hero"><div class="container"><span class="eyebrow eyebrow--light">Condições corporativas</span><h1>Mais oportunidades para desenvolver talentos.</h1><p>Benefícios planejados para empresas que investem em educação continuada. As condições comerciais dependem da validação do cadastro e de uma proposta aprovada.</p></div></section>
-  <section class="section"><div class="container"><div class="feature-grid">
-    <article class="feature-card"><span class="feature-card__icon" aria-hidden="true">▣</span><h3>Cadastro com CNPJ</h3><p>Identificação da pessoa jurídica e verificação do responsável antes da liberação de vantagens empresariais.</p></article>
-    <article class="feature-card"><span class="feature-card__icon" aria-hidden="true">◎</span><h3>Condições por volume</h3><p>Propostas que podem considerar a quantidade de matrículas e a elegibilidade dos programas selecionados.</p></article>
-    <article class="feature-card"><span class="feature-card__icon" aria-hidden="true">✧</span><h3>Propostas sob medida</h3><p>Para necessidades específicas, nossa equipe pode avaliar uma solução personalizada de capacitação.</p></article>
-  </div><div class="notice" style="margin-top:30px">Percentuais e valores ainda não foram aprovados para publicação. Nenhum desconto automático está ativo nesta etapa de implantação.</div></div></section>
-  <section class="section section--soft"><div class="container split"><div><span class="eyebrow">Critérios claros</span><h2>Confiança antes da transação.</h2><p class="section-intro">Cada formação preserva os requisitos acadêmicos de ingresso. A confirmação de elegibilidade, disponibilidade, preço e matrícula ocorrerá antes de qualquer pagamento.</p><a class="button button--primary" href="/contato/">Solicitar proposta</a></div><div class="illustration-panel" aria-hidden="true"><div class="stack-card stack-card--a"><small>Primeiro passo</small><strong>Identificação empresarial</strong><span class="chip">CNPJ</span></div><div class="stack-card stack-card--b"><small>Próximo passo</small><strong>Avaliação de condições comerciais</strong><span class="chip">Proposta</span></div></div></div></section>
+<SiteLayout title="Benefícios corporativos" description="Desconto por volume, proposta única e acompanhamento para empresas que investem em capacitação.">
+  <PageHero eyebrow="Condições corporativas" title="Quanto maior a turma, maior o desconto." lead="Some vagas em formações diferentes: a faixa de desconto vale para o plano inteiro. Simule abaixo e veja a economia em tempo real.">
+    <div slot="actions" class="action-row"><a class="button button--light" href="#simulador">Simular agora <span aria-hidden="true">↓</span></a><a class="button button--white-outline" href="/catalogo/">Ver formações</a></div>
+    <div class="stair stair--hero" id="stair" aria-label="Faixas de desconto"></div>
+  </PageHero>
+
+  <section class="section" id="simulador">
+    <div class="container">
+      <div class="savings" data-reveal>
+        <div class="savings__controls">
+          <span class="eyebrow">Simulador de economia</span>
+          <h2>Quanto sua empresa economiza?</h2>
+          <label class="savings__label" for="sim-course">Formação de referência</label>
+          <select id="sim-course" class="savings__select"><option>Carregando formações…</option></select>
+          <label class="savings__label" for="sim-size">Pessoas na turma <output id="sim-size-out">5</output></label>
+          <input type="range" id="sim-size" min="1" max="50" value="5" class="savings__range" />
+          <div class="savings__marks" id="sim-marks" aria-hidden="true"></div>
+        </div>
+        <div class="savings__result" aria-live="polite">
+          <div class="savings__big"><small>Economia estimada</small><strong id="sim-save">—</strong><span id="sim-pct">—</span></div>
+          <dl class="savings__rows">
+            <div><dt>Preço de tabela</dt><dd id="sim-list">—</dd></div>
+            <div><dt>Com desconto da turma</dt><dd id="sim-total">—</dd></div>
+            <div><dt>Por pessoa</dt><dd id="sim-each">—</dd></div>
+          </dl>
+          <p class="savings__nudge" id="sim-nudge"></p>
+          <button type="button" class="button button--primary" id="sim-add">Levar para o plano <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      <p class="savings__note">Simulação a partir do preço à vista publicado em vivaion.com.br. Valores, elegibilidade e disponibilidade são confirmados na proposta antes de qualquer pagamento.</p>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="section-head" data-reveal><div><span class="eyebrow">Além do preço</span><h2>O que sua empresa recebe.</h2></div></div>
+      <div class="bento" data-reveal>
+        <article class="bento__item bento__item--wide"><span class="bento__icon" aria-hidden="true">◎</span><h3>Desconto que soma</h3><p>Duas vagas em pós e três em cursos livres contam como cinco. A faixa sobe para todas as formações do plano.</p></article>
+        <article class="bento__item"><span class="bento__icon" aria-hidden="true">✧</span><h3>Proposta única</h3><p>Um documento para todo o grupo, pronto para aprovação interna.</p></article>
+        <article class="bento__item"><span class="bento__icon" aria-hidden="true">▣</span><h3>CNPJ verificado</h3><p>Identificação da empresa e do representante antes de liberar condições.</p></article>
+        <article class="bento__item"><span class="bento__icon" aria-hidden="true">◇</span><h3>Painel da empresa</h3><p>Propostas, vagas e equipe em um só lugar.</p></article>
+        <article class="bento__item bento__item--deep"><span class="bento__icon" aria-hidden="true">✦</span><h3>Solução sob medida</h3><p>Turmas fechadas, trilhas específicas ou necessidades fora do catálogo: a equipe Vivaion avalia com você.</p><a class="inline-link" href="/contato/">Conversar com a equipe →</a></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <div data-reveal><span class="eyebrow">Critérios claros</span><h2>Confiança antes da transação.</h2><p class="section-intro">Cada formação preserva os requisitos acadêmicos de ingresso. Elegibilidade, disponibilidade, preço final e matrícula são confirmados antes de qualquer pagamento. Nenhuma cobrança acontece ao montar o plano ou pedir proposta.</p><a class="button button--primary" href="/como-funciona/">Ver a jornada completa</a></div>
+      <ul class="trust-list" data-reveal>
+        <li><b>Sem cobrança automática</b><span>Montar o plano e pedir proposta é gratuito.</span></li>
+        <li><b>Preço de referência público</b><span>Baseado no valor à vista de vivaion.com.br.</span></li>
+        <li><b>Condição confirmada por escrito</b><span>A proposta formaliza valores e prazos.</span></li>
+      </ul>
+    </div>
+  </section>
 </SiteLayout>
+<script>
+  import { loadCatalog, ladder, discountFor, nextTier, percent, money, kindLabels, setQuantity, quantityOf, toast, el } from "../lib/plan";
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  loadCatalog().then((state) => {
+    const steps = ladder(state); const max = Math.max(...steps.map((s) => s.discountBps), 1);
+    $("#stair").replaceChildren(...steps.map((s, i) => el("div", { class: "stair__step", attrs: { style: `--h:${(s.discountBps / max) * 100}%;--i:${i}` } },
+      el("div", { class: "stair__bar" }, el("strong", { textContent: percent(s.discountBps) })), el("span", { textContent: s.minimumSeats === 1 ? "1 vaga" : `${s.minimumSeats}+ vagas` }))));
+    $("#sim-marks").replaceChildren(...steps.map((s) => el("span", { textContent: String(s.minimumSeats), attrs: { style: `left:${((s.minimumSeats - 1) / 49) * 100}%` } })));
+    const priced = state.products.filter((p) => state.prices.has(p.id)).sort((a, b) => a.kind.localeCompare(b.kind) || a.title.localeCompare(b.title));
+    const select = $<HTMLSelectElement>("#sim-course"); const range = $<HTMLInputElement>("#sim-size");
+    if (!priced.length) { select.replaceChildren(el("option", { textContent: "Preços indisponíveis no momento" })); return; }
+    select.replaceChildren(...Object.entries(kindLabels).map(([kind, label]) => {
+      const group = document.createElement("optgroup"); group.label = label;
+      group.append(...priced.filter((p) => p.kind === kind).map((p) => el("option", { value: p.id, textContent: `${p.title} · ${money(state.prices.get(p.id)!.unitPriceCents)}` })));
+      return group;
+    }).filter((g) => g.children.length));
+    const render = () => {
+      const size = Number(range.value); const unit = state.prices.get(select.value)!.unitPriceCents;
+      const bps = discountFor(size, state); const list = unit * size; const total = Math.round(list * (1 - bps / 10000));
+      $("#sim-size-out").textContent = String(size); range.style.setProperty("--fill", `${((size - 1) / 49) * 100}%`);
+      $("#sim-save").textContent = money(list - total); $("#sim-pct").textContent = `${percent(bps)} de desconto da turma`;
+      $("#sim-list").textContent = money(list); $("#sim-total").textContent = money(total); $("#sim-each").textContent = money(Math.round(total / size));
+      const next = nextTier(size, steps);
+      $("#sim-nudge").textContent = next ? `Com mais ${next.minimumSeats - size} ${next.minimumSeats - size === 1 ? "pessoa" : "pessoas"}, a turma chega a ${percent(next.discountBps)}.` : "Sua turma está na maior faixa de desconto.";
+      $("#sim-add").textContent = `Levar ${size} ${size === 1 ? "vaga" : "vagas"} para o plano →`;
+    };
+    select.addEventListener("change", render); range.addEventListener("input", render); render();
+    $("#sim-add").addEventListener("click", () => { setQuantity(select.value, Math.min(50, quantityOf(select.value) + Number(range.value))); toast("Vagas adicionadas ao plano da equipe."); });
+  }).catch(() => { $("#sim-course").replaceChildren(el("option", { textContent: "Não foi possível carregar o catálogo" })); });
+</script>

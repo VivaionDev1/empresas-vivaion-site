@@ -1,0 +1,17 @@
+---
+interface Props { eyebrow: string; title: string; lead: string }
+const { eyebrow, title, lead } = Astro.props;
+---
+<section class="xp-page-hero">
+  <div class="xp-hero__aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="xp-hero__grid" aria-hidden="true"></div>
+  <div class="container xp-page-hero__layout">
+    <div class="xp-page-hero__copy">
+      <span class="eyebrow eyebrow--light">{eyebrow}</span>
+      <h1>{title}</h1>
+      <p class="hero-lead">{lead}</p>
+      <slot name="actions" />
+    </div>
+    <div class="xp-page-hero__visual"><slot /></div>
+  </div>
+</section>

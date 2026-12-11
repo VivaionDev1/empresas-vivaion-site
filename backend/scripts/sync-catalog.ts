@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { createHash } from "node:crypto";
-import { catalogFeedSchema } from "@vivaion/empresas-contracts";
+import { parseInstitutionalFeed } from "@vivaion/empresas-contracts";
 import { config } from "../src/config.js";
 import { pool } from "../src/db.js";
 import { assertIsolatedDatabaseUrl } from "../src/domain/dbTarget.js";
@@ -22,7 +22,7 @@ try {
     if (!response.ok) throw new Error("Catalog endpoint HTTP " + response.status);
     const raw = await response.text();
     if (raw.length > 3_000_000) throw new Error("Catalog response too large");
-    const parsed = catalogFeedSchema.parse(JSON.parse(raw));
+    const parsed = parseInstitutionalFeed(JSON.parse(raw));
     if (parsed.products.length === 0) {
       const existing = await client.query<{count:number}>("SELECT COUNT(*)::integer AS count FROM catalog_products WHERE active=TRUE");
       if ((existing.rows[0]?.count ?? 0) > 0) throw new Error("Refusing to deactivate the entire catalog from an empty feed");

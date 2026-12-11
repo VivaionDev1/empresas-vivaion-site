@@ -21,3 +21,7 @@ test("validates calculated alphanumeric digits", () => {
   assert.equal(isValidCnpj(raw+first+second), true);
   assert.equal(isValidCnpj(raw+first+((second+1)%10)), false);
 });
+test("matches Receita Federal alphanumeric CNPJ example", () => {
+  assert.equal(isValidCnpj("12.ABC.345/01DE-35"), true);
+  assert.equal(isValidCnpj("12.ABC.345/01DE-36"), false);
+});

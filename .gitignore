@@ -10,3 +10,7 @@ coverage/
 .vscode/
 playwright-report/
 test-results/
+__pycache__/
+*.pyc
+# Snapshots gerados pelos scripts de sincronizacao (timer HML)
+data/*.json

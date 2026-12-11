@@ -712,3 +712,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .savings__range{background:linear-gradient(90deg,var(--orange) var(--fill,8%),#d9d1bf var(--fill,8%))}
 .savings__marks span:nth-child(2){margin-left:6px}
 .section:has(.orbit),.section:has(.prof-grid){overflow-x:clip}
+
+/* Marca Vivaion Empresas */
+.brand__logo--empresas{width:160px;height:auto;max-height:none}
+.brand__logo--footer{width:200px;height:auto;max-height:none}
+.brand:hover .brand__logo--empresas{opacity:.9}
+@media (max-width:760px){.brand__logo--empresas{width:128px}.brand__logo--footer{width:170px}}

@@ -35,6 +35,8 @@ const isLive = import.meta.env.PUBLIC_SITE_LIVE === "true";
     <PlanDock />
     <CommandPalette />
     <script>
+      import { enhanceForms } from "../lib/forms";
+      enhanceForms();
       // Reveal-on-scroll. Elements stay visible if JS or IntersectionObserver are missing.
       const targets = document.querySelectorAll<HTMLElement>("[data-reveal]");
       if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {

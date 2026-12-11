@@ -5,7 +5,7 @@ const authEnabled = isLive || import.meta.env.PUBLIC_AUTH_ENABLED === "true";
 ---
 <SiteLayout title="Entrar" description="Acesse a área da sua empresa na Vivaion Empresas." noindex>
   <section class="section"><div class="container auth-layout">
-    <div class="auth-aside"><span class="eyebrow">Sua área empresarial</span><h2>Um lugar para acompanhar seus próximos passos.</h2><p>Consulte a situação do cadastro e, quando habilitado, acompanhe propostas, matrículas e vagas da sua organização.</p><div class="auth-benefits"><span>Identidade empresarial verificada</span><span>Acesso restrito à organização</span><span>Visibilidade sobre solicitações</span></div></div>
+    <div class="auth-aside"><span class="eyebrow">Sua área empresarial</span><h2>Bem-vindo de volta à área da sua empresa.</h2><p>Consulte a situação do cadastro e, quando habilitado, acompanhe propostas, matrículas e vagas da sua organização.</p><div class="auth-benefits"><span>Identidade empresarial verificada</span><span>Acesso restrito à organização</span><span>Visibilidade sobre solicitações</span></div><div class="auth-plan" id="login-plan" hidden></div></div>
     <div class="form-panel"><h2>Entrar na sua conta</h2><p>Informe o CNPJ da empresa e os dados da sua conta autorizada.</p>
       {authEnabled ? <form id="login-form" class="form-grid">
         <label class="field field--wide">CNPJ da empresa<input name="cnpj" required minlength="14" maxlength="22" placeholder="00.000.000/0000-00 ou formato alfanumérico" autocapitalize="characters" autocomplete="organization" /></label>
@@ -18,6 +18,10 @@ const authEnabled = isLive || import.meta.env.PUBLIC_AUTH_ENABLED === "true";
   </div></section>
 </SiteLayout>
 <script>
+  import { planUnits } from "../lib/plan";
+  const units = planUnits();
+  const planBox = document.querySelector<HTMLElement>("#login-plan");
+  if (planBox && units) { planBox.hidden = false; planBox.append(`Você tem `, Object.assign(document.createElement("strong"), { textContent: `${units} ${units === 1 ? "vaga" : "vagas"}` }), ` no plano da equipe. Entre para transformá-lo em proposta.`); }
   const form = document.querySelector<HTMLFormElement>("#login-form");
   const feedback = document.querySelector<HTMLElement>("#login-feedback");
   form?.addEventListener("submit", async (event) => {

@@ -2,177 +2,212 @@
 import SiteLayout from "../layouts/SiteLayout.astro";
 ---
 <SiteLayout title="Painel empresarial" description="Área restrita de gestão empresarial." noindex>
-  <section class="page-hero"><div class="container"><span class="eyebrow eyebrow--light">Área da empresa</span><h1>Seu espaço de desenvolvimento.</h1><p>Informações de cadastro, solicitações e gestão corporativa em um só lugar.</p></div></section>
-  <section class="section"><div class="container">
-    <div id="dashboard-alert" class="notice notice--info" role="status">Verificando acesso à conta…</div>
-    <section id="hml-preview" class="dashboard-panel hml-preview" hidden>
-      <span class="eyebrow">Prévia de homologação</span>
-      <h2>Sua seleção está pronta para conversar com a equipe.</h2>
-      <p class="section-intro">O painel de contas empresariais ainda está em validação. Sua seleção fica salva neste navegador e não foi enviada à Vivaion.</p>
-      <div id="hml-selection-list" class="hml-selection-list"></div>
-      <div class="action-row"><a href="/catalogo/" class="button button--outline">Voltar ao catálogo</a><a id="hml-whatsapp" class="button button--primary" href="https://wa.me/554588042562" target="_blank" rel="noopener noreferrer">Conversar com a equipe →</a></div>
-      <p class="hml-preview__note">Ao abrir o WhatsApp, revise e envie a mensagem para registrar seu interesse. Valores, vagas e matrícula precisam de confirmação da equipe.</p>
+  <section class="dash-hero">
+    <div class="container">
+      <span class="eyebrow eyebrow--light">Área da empresa</span>
+      <h1 id="dash-greeting">Seu espaço de desenvolvimento.</h1>
+      <p id="dash-sub">Cadastro, plano da equipe, propostas e vagas em um só lugar.</p>
+      <ol class="journey" id="journey" aria-label="Situação da conta" hidden>
+        <li data-step="account">Conta criada</li>
+        <li data-step="email">E-mail confirmado</li>
+        <li data-step="company">Empresa verificada</li>
+        <li data-step="benefits">Condições liberadas</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="container dash-body">
+    <div id="dash-loading" class="dash-loading" role="status"><span class="skeleton-card" style="height:120px"></span><span class="skeleton-card" style="height:120px"></span><span class="skeleton-card" style="height:120px"></span></div>
+
+    <!-- Visitor / homologation preview -->
+    <section id="dash-preview" class="dash-preview" hidden>
+      <div class="dash-card dash-card--feature">
+        <span class="eyebrow">Prévia</span>
+        <h2>Seu plano já pode virar conversa.</h2>
+        <p>A área de contas empresariais está em validação. Enquanto isso, o plano da equipe fica salvo neste navegador e você pode enviá-lo à equipe Vivaion.</p>
+        <div class="dash-plan" id="preview-plan"></div>
+        <div class="action-row"><a class="button button--primary" id="preview-whatsapp" href="/contato/" target="_blank" rel="noopener noreferrer">Enviar plano à equipe →</a><a class="button button--outline" href="/carrinho/">Revisar plano</a></div>
+      </div>
+      <aside class="dash-card">
+        <h3>Já tem conta?</h3>
+        <p class="dash-muted">Entre com CNPJ, e-mail e senha para ver propostas, vagas e equipe.</p>
+        <a class="button button--outline button--small" href="/entrar/">Entrar</a>
+      </aside>
     </section>
-    <div id="dashboard-content" class="dashboard-shell" hidden>
-      <nav class="dashboard-nav" aria-label="Menu do painel">
-        <a href="#visao-geral" aria-current="page">Visão geral</a>
+
+    <!-- Authenticated dashboard -->
+    <div id="dash" class="dash" hidden>
+      <nav class="dash-nav" aria-label="Seções do painel">
+        <a href="#visao-geral" class="is-active">Visão geral</a>
+        <a href="#plano">Plano e proposta</a>
         <a href="#solicitacoes">Solicitações</a>
-        <a href="#pedido-proposta">Nova proposta</a>
-        <a href="#matriculas">Vagas e matrículas</a>
+        <a href="#vagas">Vagas</a>
         <a href="#equipe">Equipe</a>
-        <a href="#organizacao">Empresa</a>
+        <a href="#empresa">Empresa</a>
       </nav>
-      <div>
-        <section id="visao-geral" class="dashboard-panel" style="margin-bottom:21px">
-          <span class="eyebrow">Bem-vindo</span><h2 id="dashboard-greeting" style="font-size:2.25rem;margin-top:13px">Seu painel</h2>
-          <p id="company-status" class="section-intro">Consultando cadastro…</p>
-          <div class="dashboard-stats"><div class="dashboard-stat"><strong id="orders-count">—</strong><small>Solicitações</small></div><div class="dashboard-stat"><strong id="seats-count">—</strong><small>Vagas registradas</small></div><div class="dashboard-stat"><strong id="company-state">—</strong><small>Situação da empresa</small></div></div>
+      <div class="dash-main">
+        <section id="visao-geral" class="dash-stats" aria-label="Resumo">
+          <div class="dash-stat"><small>Vagas no plano</small><strong id="stat-plan">0</strong><a href="/catalogo/">Adicionar →</a></div>
+          <div class="dash-stat"><small>Solicitações</small><strong id="stat-orders">—</strong><a href="#solicitacoes">Ver →</a></div>
+          <div class="dash-stat"><small>Vagas registradas</small><strong id="stat-seats">—</strong><a href="#vagas">Ver →</a></div>
+          <div class="dash-stat"><small>Situação da empresa</small><strong id="stat-company">—</strong><span class="dash-muted" id="stat-company-note"></span></div>
         </section>
-        <section id="solicitacoes" class="dashboard-panel" style="margin-bottom:21px"><h3>Solicitações e pedidos</h3><div id="orders-list" class="dashboard-empty">Carregando registros…</div><a href="/catalogo/" class="inline-link">Conhecer cursos ↗</a></section>
-        <section id="pedido-proposta" class="dashboard-panel" style="margin-bottom:21px"><h3>Solicitar proposta</h3><p class="section-intro">Selecione cursos no catálogo para solicitar uma proposta sem cobrança. Quantidades e condições serão conferidas por nossa equipe.</p><form id="proposal-form" class="form-grid"><div id="proposal-items" class="field--wide dashboard-empty">Carregando seleção...</div><label class="field field--wide">Observações da proposta<textarea id="proposal-note" maxlength="2000" placeholder="Informe a quantidade de profissionais, as necessidades e os objetivos de formação."></textarea></label><div id="proposal-feedback" class="form-feedback" role="status" aria-live="polite"></div><div class="form-submit"><a href="/catalogo/" class="inline-link">Escolher outros cursos</a><button class="button button--primary" type="submit">Solicitar análise comercial →</button></div></form></section>
-        <section id="matriculas" class="dashboard-panel" style="margin-bottom:21px"><h3>Vagas e matrículas</h3><div id="seats-list" class="dashboard-empty">Carregando registros…</div><p class="section-intro">As atribuições de vagas somente serão habilitadas após a integração acadêmica e financeira ser homologada.</p></section>
-        <section id="equipe" class="dashboard-panel" style="margin-bottom:21px"><h3>Equipe vinculada</h3><div id="team-list" class="dashboard-empty">Carregando equipe…</div><p class="section-intro">Convites e atribuição de vagas serão habilitados após a validação acadêmica e do serviço de notificações.</p></section>
-        <section id="organizacao" class="dashboard-panel"><h3>Dados empresariais</h3><p id="company-name" class="section-intro"></p><p id="company-id" class="section-intro"></p><button type="button" class="button button--outline" id="logout-button">Sair da conta</button></section>
+
+        <section id="plano" class="dash-card">
+          <div class="dash-card__head"><div><span class="eyebrow">Plano da equipe</span><h2>Transforme o plano em proposta</h2></div><a class="inline-link" href="/catalogo/">Escolher formações →</a></div>
+          <div class="dash-plan" id="plan-lines"></div>
+          <form id="proposal-form" class="dash-proposal">
+            <label class="field">Observações para a equipe<textarea id="proposal-note" maxlength="2000" placeholder="Perfil das pessoas, objetivos, prazos desejados…"></textarea></label>
+            <div id="proposal-feedback" class="form-feedback" role="status" aria-live="polite"></div>
+            <div class="form-submit"><span class="dash-muted" id="proposal-total"></span><button class="button button--primary" type="submit">Solicitar proposta sem cobrança →</button></div>
+          </form>
+        </section>
+
+        <section id="solicitacoes" class="dash-card">
+          <div class="dash-card__head"><div><span class="eyebrow">Histórico</span><h2>Solicitações e pedidos</h2></div></div>
+          <ul class="dash-list" id="orders-list"></ul>
+        </section>
+
+        <section id="vagas" class="dash-card">
+          <div class="dash-card__head"><div><span class="eyebrow">Matrículas</span><h2>Vagas</h2></div></div>
+          <ul class="dash-list" id="seats-list"></ul>
+          <p class="dash-muted">A atribuição de vagas a colaboradores será liberada após a integração com a Área do Aluno.</p>
+        </section>
+
+        <section id="equipe" class="dash-card">
+          <div class="dash-card__head"><div><span class="eyebrow">Pessoas</span><h2>Equipe vinculada</h2></div></div>
+          <ul class="dash-people" id="team-list"></ul>
+        </section>
+
+        <section id="empresa" class="dash-card dash-company">
+          <div><span class="eyebrow">Organização</span><h2 id="company-name">—</h2><p class="dash-muted" id="company-id"></p></div>
+          <button type="button" class="button button--outline button--small" id="logout-button">Sair da conta</button>
+        </section>
       </div>
     </div>
-  </div></section>
+  </section>
 </SiteLayout>
 <script>
+  import { loadCatalog, readPlan, writePlan, planTotals, planUnits, money, percent, kindLabels, courseUrl, seatStepper, onPlanChange, whatsappUrl, toast, el, type CatalogState } from "../lib/plan";
   type Session = { user: { fullName: string; email: string; role: string }; company: { name: string; cnpj: string; status: string } };
-  const alert = document.querySelector<HTMLElement>("#dashboard-alert");
-  const shell = document.querySelector<HTMLElement>("#dashboard-content");
-  const stateLabels: Record<string,string> = { pending: "Pendente", verified: "Verificada", rejected: "Recusada", suspended: "Suspensa" };
-  const selectionKey = "vivaion-empresas-selection-v1";
-  type SelectedItem = { productId: string; quantity: number };
-  function selection(): SelectedItem[] {
-    try {
-      const raw = JSON.parse(localStorage.getItem(selectionKey) ?? "[]");
-      return Array.isArray(raw) ? raw.filter((item): item is SelectedItem => item && typeof item.productId === "string" && Number.isInteger(item.quantity) && item.quantity > 0 && item.quantity <= 1000) : [];
-    } catch { return []; }
-  }
-  function selectionSave(items: SelectedItem[]) { localStorage.setItem(selectionKey, JSON.stringify(items)); }
-  async function showHmlPreview() {
-    const preview = document.querySelector<HTMLElement>("#hml-preview");
-    const list = document.querySelector<HTMLElement>("#hml-selection-list");
-    const whatsapp = document.querySelector<HTMLAnchorElement>("#hml-whatsapp");
-    if (!preview || !list || !whatsapp) return;
-    const items = selection();
-    const titles = new Map<string, string>();
-    try {
-      const response = await fetch("/api/catalog", { headers: { Accept: "application/json" } });
-      if (response.ok) {
-        const data = await response.json();
-        for (const product of data.products ?? []) if (typeof product.id === "string" && typeof product.title === "string") titles.set(product.id, product.title);
-      }
-    } catch { /* The saved selection remains visible even if the catalog is temporarily unavailable. */ }
-    list.replaceChildren();
-    if (items.length) {
-      for (const item of items) {
-        const row = document.createElement("div");
-        row.className = "hml-selection-list__item";
-        row.textContent = (titles.get(item.productId) ?? item.productId) + " · " + item.quantity + (item.quantity === 1 ? " pessoa" : " pessoas");
-        list.append(row);
-      }
-      const message = "Olá! Tenho interesse em uma proposta corporativa para estas formações: " + items.map((item) => (titles.get(item.productId) ?? item.productId) + " (" + item.quantity + ")").join("; ") + ". Gostaria de conhecer disponibilidade e condições.";
-      whatsapp.href = "https://wa.me/554588042562?text=" + encodeURIComponent(message);
-    } else {
-      list.textContent = "Você ainda não selecionou cursos. Explore o catálogo e adicione as formações de interesse.";
-      whatsapp.href = "https://wa.me/554588042562?text=" + encodeURIComponent("Olá! Gostaria de conversar sobre capacitação para minha empresa.");
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const isLive = document.body.dataset.siteLive === "true";
+  const companyLabels: Record<string, string> = { pending: "Em análise", verified: "Verificada", rejected: "Recusada", suspended: "Suspensa" };
+  const statusLabels: Record<string, string> = { requested: "Solicitada", in_review: "Em análise", approved: "Aprovada", declined: "Recusada", expired: "Expirada", draft: "Rascunho", awaiting_payment: "Aguardando pagamento", paid: "Paga", canceled: "Cancelada", refunded: "Reembolsada", available: "Disponível", assigned: "Atribuída", enrollment_pending: "Matrícula pendente", enrolled: "Matriculada" };
+  const roleLabels: Record<string, string> = { administrator: "Administrador", manager: "Gestor", finance: "Financeiro", collaborator: "Colaborador" };
+  let state: CatalogState | undefined;
+
+  function planBlock(host: HTMLElement, interactive: boolean) {
+    const lines = readPlan().filter((l) => state?.byId.has(l.productId));
+    host.replaceChildren();
+    if (!state || !lines.length) { host.append(el("div", { class: "dash-empty" }, el("strong", { textContent: "Nenhuma formação no plano ainda." }), el("span", { textContent: "Explore o catálogo ou use o simulador da página inicial." }), el("a", { class: "button button--small button--outline", href: "/catalogo/", textContent: "Abrir catálogo" }))); return { lines, totals: null }; }
+    const totals = planTotals(lines, state);
+    for (const line of lines) {
+      const p = state.byId.get(line.productId)!; const price = state.prices.get(p.id);
+      host.append(el("div", { class: `dash-plan__row kind-${p.kind}` },
+        el("div", {}, el("small", { textContent: kindLabels[p.kind] }), el("a", { href: courseUrl(p), textContent: p.title })),
+        interactive && price ? seatStepper(p, state, { compact: true }) : el("span", { class: "dash-plan__qty", textContent: `${line.quantity} ${line.quantity === 1 ? "vaga" : "vagas"}` })));
     }
-    preview.hidden = false;
-    const alert = document.querySelector<HTMLElement>("#dashboard-alert");
-    if (alert) alert.hidden = true;
+    host.append(el("div", { class: "dash-plan__total" }, el("span", { textContent: `${totals.units} vagas · desconto da turma ${percent(totals.discountBps)}` }), el("strong", { textContent: totals.total ? money(totals.total) : "Sob consulta" })));
+    return { lines, totals };
   }
-  function showSelection() {
-    const container = document.querySelector<HTMLElement>("#proposal-items");
-    if (!container) return;
-    container.replaceChildren();
-    const items = selection();
-    if (!items.length) { container.textContent = "Nenhum curso selecionado. Abra o catálogo e escolha as formações de interesse."; return; }
-    for (const item of items) {
-      const row = document.createElement("div");
-      row.style.cssText = "display:flex;gap:13px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:13px 0;border-bottom:1px solid var(--line)";
-      const label = document.createElement("label");
-      label.style.cssText = "font-size:.79rem;font-weight:600;word-break:break-word;flex:1";
-      label.textContent = item.productId;
-      const qty = document.createElement("input");
-      qty.type = "number"; qty.min = "1"; qty.max = "1000"; qty.value = String(item.quantity); qty.style.cssText = "width:78px;padding:7px;border:1px solid var(--line);border-radius:9px";
-      qty.setAttribute("aria-label","Quantidade para " + item.productId);
-      qty.addEventListener("change", () => { const n = Number(qty.value); if (!Number.isInteger(n) || n < 1 || n > 1000) { qty.value = String(item.quantity); return; } item.quantity = n; selectionSave(items); });
-      const remove = document.createElement("button"); remove.type = "button"; remove.className = "inline-link"; remove.textContent = "Remover";
-      remove.addEventListener("click", () => { selectionSave(items.filter((x) => x.productId !== item.productId)); showSelection(); });
-      row.append(label,qty,remove); container.append(row);
-    }
+  const planMessage = () => {
+    const lines = readPlan().filter((l) => state?.byId.has(l.productId));
+    return lines.length ? `Olá! Gostaria de uma proposta Vivaion Empresas para: ${lines.map((l) => `${l.quantity}x ${state!.byId.get(l.productId)!.title}`).join("; ")}.` : "Olá! Gostaria de conversar sobre capacitação para minha empresa.";
+  };
+
+  function showPreview() {
+    $("#dash-loading").hidden = true; $("#dash-preview").hidden = false;
+    const render = () => { planBlock($("#preview-plan"), true); $<HTMLAnchorElement>("#preview-whatsapp").href = whatsappUrl(planMessage()); };
+    render(); onPlanChange(render);
   }
-  async function getData(path: string) {
-    const res = await fetch(path, { credentials: "same-origin" });
-    if (res.status === 401) { window.location.assign("/entrar/"); throw new Error("not_authenticated"); }
-    if (!res.ok) throw new Error("Falha na consulta de dados");
+
+  function setJourney(company: Session["company"]) {
+    const done = new Set(["account", "email"]); if (company.status === "verified") done.add("company");
+    const current = company.status === "verified" ? "benefits" : "company";
+    $("#journey").hidden = false;
+    $("#journey").querySelectorAll<HTMLElement>("li").forEach((li) => { li.classList.toggle("is-done", done.has(li.dataset.step!)); li.classList.toggle("is-current", li.dataset.step === current); });
+  }
+  const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
+
+  async function getJson(path: string) {
+    const res = await fetch(path, { credentials: "same-origin", headers: { Accept: "application/json" } });
+    if (res.status === 401) throw Object.assign(new Error("unauthenticated"), { status: 401 });
+    if (!res.ok) throw new Error("request_failed");
     return res.json();
   }
-  async function load() {
-    try {
-      const profile = (await getData("/api/auth/me")) as Session;
-      document.querySelector<HTMLElement>("#dashboard-greeting")!.textContent = "Olá, " + profile.user.fullName.split(" ")[0] + ".";
-      document.querySelector<HTMLElement>("#company-status")!.textContent = profile.company.status === "verified"
-        ? "Sua organização está verificada. Condições comerciais ainda dependem de aprovação."
-        : "Cadastro empresarial sob análise. A representação legal precisa ser confirmada antes da liberação de benefícios.";
-      document.querySelector<HTMLElement>("#company-state")!.textContent = stateLabels[profile.company.status] ?? "Pendente";
-      document.querySelector<HTMLElement>("#company-name")!.textContent = "Razão social: " + profile.company.name;
-      document.querySelector<HTMLElement>("#company-id")!.textContent = "CNPJ: " + profile.company.cnpj;
-      const [ordersResult, seatsResult] = await Promise.allSettled([getData("/api/orders"), getData("/api/seats")]);
-      if (ordersResult.status === "fulfilled") {
-        const orders = Array.isArray(ordersResult.value.orders) ? ordersResult.value.orders : [];
-        document.querySelector<HTMLElement>("#orders-count")!.textContent = String(orders.length);
-        document.querySelector<HTMLElement>("#orders-list")!.textContent = orders.length ? orders.length + " solicitação(ões) registrada(s)." : "Nenhuma solicitação registrada até agora.";
-      }
-      if (seatsResult.status === "fulfilled") {
-        const seats = Array.isArray(seatsResult.value.seats) ? seatsResult.value.seats : [];
-        document.querySelector<HTMLElement>("#seats-count")!.textContent = String(seats.length);
-        document.querySelector<HTMLElement>("#seats-list")!.textContent = seats.length ? seats.length + " vaga(s) registrada(s)." : "Nenhuma vaga registrada.";
-      }
-      const team = document.querySelector<HTMLElement>("#team-list");
-      if (team) {
-        if (profile.user.role === "administrator" || profile.user.role === "manager") {
-          try { const result = await getData("/api/companies/me/people"); team.replaceChildren(); for (const person of result.people ?? []) { const line = document.createElement("p"); line.textContent = person.full_name + " · " + person.role; team.append(line); } if (!result.people?.length) team.textContent = "Nenhum membro vinculado."; }
-          catch { team.textContent = "Não foi possível carregar os membros."; }
-        } else team.textContent = "Esta área está disponível aos administradores e gestores.";
-      }
-      showSelection();
-      if (shell) shell.hidden = false;
-      if (alert) alert.hidden = true;
-    } catch (e) {
-      if (e instanceof Error && e.message === "not_authenticated") return;
-      if (alert) { alert.textContent = "Não foi possível consultar o painel. Confira a conexão com a API ou tente novamente."; }
-    }
+
+  function renderOrders(orders: Array<{ id: string; status: string; created_at: string; record_type: string }>) {
+    $("#stat-orders").textContent = String(orders.length);
+    $("#orders-list").replaceChildren(...(orders.length ? orders.map((o) => el("li", { class: "dash-list__item" },
+      el("span", { class: "dash-list__icon", textContent: o.record_type === "order" ? "◆" : "✦", attrs: { "aria-hidden": "true" } }),
+      el("div", {}, el("strong", { textContent: o.record_type === "order" ? "Pedido" : "Solicitação de proposta" }), el("small", { textContent: `${fmtDate(o.created_at)} · #${o.id.slice(0, 8)}` })),
+      el("span", { class: `chip chip--${o.status}`, textContent: statusLabels[o.status] ?? o.status })))
+      : [el("li", { class: "dash-empty" }, el("strong", { textContent: "Nenhuma solicitação ainda." }), el("span", { textContent: "Envie o plano da equipe acima para receber a primeira proposta." }))]));
   }
-  document.querySelector<HTMLFormElement>("#proposal-form")?.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const feedback = document.querySelector<HTMLElement>("#proposal-feedback");
-    const submit = document.querySelector<HTMLButtonElement>('#proposal-form button[type="submit"]');
-    if (!feedback) return;
-    const items = selection();
-    if (!items.length) { feedback.textContent = "Selecione pelo menos um curso no catálogo."; feedback.dataset.state = "error"; return; }
-    if (submit) submit.disabled = true;
-    feedback.textContent = "Registrando proposta…"; feedback.dataset.state = "info";
+
+  async function loadDashboard(profile: Session) {
+    $("#dash-loading").hidden = true; $("#dash").hidden = false;
+    const first = profile.user.fullName.split(" ")[0];
+    $("#dash-greeting").textContent = `Olá, ${first}.`;
+    $("#dash-sub").textContent = `${profile.company.name} · ${roleLabels[profile.user.role] ?? profile.user.role}`;
+    setJourney(profile.company);
+    $("#stat-company").textContent = companyLabels[profile.company.status] ?? "Em análise";
+    $("#stat-company-note").textContent = profile.company.status === "verified" ? "Condições comerciais sujeitas à aprovação." : "A representação legal está sendo confirmada.";
+    $("#company-name").textContent = profile.company.name; $("#company-id").textContent = `CNPJ ${profile.company.cnpj}`;
+    const renderPlan = () => { const { totals } = planBlock($("#plan-lines"), true); $("#stat-plan").textContent = String(planUnits()); $("#proposal-total").textContent = totals ? `Prévia: ${money(totals.total)} para ${totals.units} vagas` : ""; };
+    renderPlan(); onPlanChange(renderPlan);
+    const canSeeOrders = ["administrator", "manager", "finance"].includes(profile.user.role);
+    const [orders, seats] = await Promise.allSettled([canSeeOrders ? getJson("/api/orders") : Promise.resolve({ orders: [] }), getJson("/api/seats")]);
+    renderOrders(orders.status === "fulfilled" && Array.isArray(orders.value.orders) ? orders.value.orders : []);
+    const seatRows: Array<{ id: string; status: string }> = seats.status === "fulfilled" && Array.isArray(seats.value.seats) ? seats.value.seats : [];
+    $("#stat-seats").textContent = String(seatRows.length);
+    $("#seats-list").replaceChildren(...(seatRows.length ? seatRows.slice(0, 50).map((s) => el("li", { class: "dash-list__item" }, el("span", { class: "dash-list__icon", textContent: "◎", attrs: { "aria-hidden": "true" } }), el("div", {}, el("strong", { textContent: `Vaga #${s.id.slice(0, 8)}` })), el("span", { class: `chip chip--${s.status}`, textContent: statusLabels[s.status] ?? s.status })))
+      : [el("li", { class: "dash-empty" }, el("strong", { textContent: "Nenhuma vaga registrada." }), el("span", { textContent: "As vagas aparecem aqui depois que um pedido for confirmado." }))]));
+    const team = $("#team-list");
+    if (["administrator", "manager"].includes(profile.user.role)) {
+      try {
+        const { people = [] } = await getJson("/api/companies/me/people");
+        team.replaceChildren(...(people as Array<{ full_name: string; email: string; role: string }>).map((p) => el("li", {},
+          el("span", { class: "dash-people__avatar", textContent: p.full_name.split(/\s+/).filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join("").toUpperCase() }),
+          el("div", {}, el("strong", { textContent: p.full_name }), el("small", { textContent: p.email })), el("span", { class: "chip", textContent: roleLabels[p.role] ?? p.role }))));
+      } catch { team.replaceChildren(el("li", { class: "dash-empty", textContent: "Não foi possível carregar a equipe." })); }
+    } else team.replaceChildren(el("li", { class: "dash-empty", textContent: "Disponível para administradores e gestores." }));
+
+    $<HTMLFormElement>("#proposal-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const feedback = $("#proposal-feedback"); const submit = $<HTMLButtonElement>('#proposal-form button[type="submit"]');
+      const items = readPlan().filter((l) => state?.byId.has(l.productId));
+      if (!canSeeOrders) { feedback.textContent = "Somente administradores, gestores ou financeiro podem solicitar propostas."; feedback.dataset.state = "error"; return; }
+      if (!items.length) { feedback.textContent = "Adicione ao menos uma formação ao plano."; feedback.dataset.state = "error"; return; }
+      submit.disabled = true; feedback.textContent = "Registrando a solicitação…"; feedback.dataset.state = "info";
+      try {
+        const res = await fetch("/api/proposals", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items, note: $<HTMLTextAreaElement>("#proposal-note").value }) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message ?? "Não foi possível registrar a solicitação.");
+        writePlan([]); $<HTMLTextAreaElement>("#proposal-note").value = "";
+        feedback.textContent = "Proposta solicitada, sem cobrança. A equipe Vivaion vai analisar e responder."; feedback.dataset.state = "success";
+        toast("Solicitação enviada à equipe Vivaion.");
+        const fresh = await getJson("/api/orders"); renderOrders(fresh.orders ?? []);
+      } catch (error) { feedback.textContent = error instanceof Error ? error.message : "Falha de comunicação."; feedback.dataset.state = "error"; }
+      finally { submit.disabled = false; }
+    });
+    $("#logout-button").addEventListener("click", async () => { try { await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" }); } finally { location.assign("/entrar/"); } });
+
+    // Scroll-spy for the section nav.
+    const links = [...document.querySelectorAll<HTMLAnchorElement>(".dash-nav a")];
+    const spy = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) links.forEach((a) => a.classList.toggle("is-active", a.hash === `#${entry.target.id}`)); }), { rootMargin: "-40% 0px -55% 0px" });
+    links.forEach((a) => { const target = document.querySelector(a.hash); if (target) spy.observe(target); });
+  }
+
+  (async () => {
+    try { state = await loadCatalog(); } catch { /* plan blocks show empty states */ }
     try {
-      const res = await fetch("/api/proposals", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items, note: document.querySelector<HTMLTextAreaElement>("#proposal-note")?.value ?? "" }) });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.message ?? "Não foi possível registrar a solicitação.");
-      selectionSave([]);
-      showSelection();
-      feedback.textContent = "Proposta solicitada com sucesso, sem cobrança. A equipe avaliará sua solicitação.";
-      feedback.dataset.state = "success";
-      const ordersResult = await getData("/api/orders");
-      const orders = Array.isArray(ordersResult.orders) ? ordersResult.orders : [];
-      document.querySelector<HTMLElement>("#orders-count")!.textContent = String(orders.length);
-      document.querySelector<HTMLElement>("#orders-list")!.textContent = orders.length + " solicitação(ões) registrada(s).";
-    } catch (error) { feedback.textContent = error instanceof Error ? error.message : "Falha de comunicação."; feedback.dataset.state = "error"; }
-    finally { if (submit) submit.disabled = false; }
-  });
-  document.querySelector<HTMLButtonElement>("#logout-button")?.addEventListener("click", async () => {
-    try { await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" }); } finally { window.location.assign("/entrar/"); }
-  });
-  if (document.body.dataset.siteLive === "true") load();
-  else showHmlPreview();
+      const profile = (await getJson("/api/auth/me")) as Session;
+      await loadDashboard(profile);
+    } catch (error) {
+      if ((error as { status?: number }).status === 401 && isLive) { location.assign("/entrar/"); return; }
+      showPreview();
+    }
+  })();
 </script>

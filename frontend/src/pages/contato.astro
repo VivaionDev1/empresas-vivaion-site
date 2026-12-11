@@ -3,8 +3,7 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 const isLive = import.meta.env.PUBLIC_SITE_LIVE === "true";
 ---
 <SiteLayout title="Contato empresarial" description="Fale com a equipe da Vivaion sobre capacitação e propostas para sua organização.">
-  <section class="page-hero"><div class="container"><span class="eyebrow eyebrow--light">Relacionamento corporativo</span><h1>Conte-nos sobre seus objetivos.</h1><p>Um primeiro contato para encontrar caminhos de formação alinhados ao momento da sua equipe.</p></div></section>
-  <section class="section"><div class="container auth-layout"><div class="auth-aside"><span class="eyebrow">Converse com a Vivaion</span><h2>Uma proposta começa com uma boa conversa.</h2><p>Informe sua necessidade, área de atuação e quantidade aproximada de participantes. A equipe avaliará possibilidades sem compromisso comercial automático.</p><ul class="check-list"><li>Seleção de cursos por área de conhecimento.</li><li>Orientação sobre elegibilidade e modalidades.</li><li>Condições comerciais conforme análise.</li></ul></div><div class="form-panel"><h2>Solicitar contato</h2><p>{isLive ? "Informe os dados para que a equipe possa retornar." : "Conte à equipe o que sua organização precisa. Você revisará a mensagem no WhatsApp antes de enviá-la."}</p><form class="form-grid" id="contact-form">
+  <section class="section"><div class="container auth-layout"><div class="auth-aside"><span class="eyebrow">Relacionamento corporativo</span><h2>Uma proposta começa com uma boa conversa.</h2><p>Informe sua necessidade, área de atuação e quantidade aproximada de participantes. A equipe avaliará possibilidades sem compromisso comercial automático.</p><ul class="check-list"><li>Seleção de cursos por área de conhecimento.</li><li>Orientação sobre elegibilidade e modalidades.</li><li>Condições comerciais conforme análise.</li></ul><div class="auth-plan" id="contact-plan" hidden></div></div><div class="form-panel"><h2>Solicitar contato</h2><p>{isLive ? "Informe os dados para que a equipe possa retornar." : "Conte à equipe o que sua organização precisa. Você revisará a mensagem no WhatsApp antes de enviá-la."}</p><form class="form-grid" id="contact-form">
     <label class="field field--wide">Seu nome<input name="name" required minlength="3" maxlength="140" autocomplete="name" /></label>
     <label class="field field--wide">Seu e-mail<input name="email" type="email" required maxlength="254" autocomplete="email" /></label>
     <label class="field field--wide">Empresa<input name="company" required minlength="2" maxlength="180" autocomplete="organization" /></label>
@@ -15,6 +14,16 @@ const isLive = import.meta.env.PUBLIC_SITE_LIVE === "true";
   </form></div></div></section>
 </SiteLayout>
 <script>
+  import { loadCatalog, readPlan, planUnits } from "../lib/plan";
+  const lines = readPlan();
+  if (lines.length) loadCatalog().then((state) => {
+    const known = lines.filter((l) => state.byId.has(l.productId));
+    if (!known.length) return;
+    const box = document.querySelector<HTMLElement>("#contact-plan");
+    if (box) { box.hidden = false; box.innerHTML = ""; box.append(`Seu plano tem `, Object.assign(document.createElement("strong"), { textContent: `${planUnits(known)} vagas` }), ` em ${known.length} ${known.length === 1 ? "formação" : "formações"}. Já incluímos no texto da mensagem.`); }
+    const area = document.querySelector<HTMLTextAreaElement>('#contact-form textarea[name="message"]');
+    if (area && !area.value) area.value = `Plano da equipe:\n${known.map((l) => `• ${l.quantity}x ${state.byId.get(l.productId)!.title}`).join("\n")}\n\nObjetivo da capacitação: `;
+  }).catch(() => {});
   const form = document.querySelector<HTMLFormElement>("#contact-form");
   const feedback = document.querySelector<HTMLElement>("#contact-feedback");
   form?.addEventListener("submit", async (event) => {

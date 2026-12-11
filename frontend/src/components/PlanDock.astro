@@ -21,7 +21,7 @@
 <script>
   import { loadCatalog, readPlan, planTotals, ladder, nextTier, money, percent, onPlanChange, el } from "../lib/plan";
   const dock = document.querySelector<HTMLElement>("#plan-dock");
-  const onPlanPage = location.pathname.startsWith("/carrinho");
+  const onPlanPage = /^\/(carrinho|painel)\//.test(location.pathname) || !!document.querySelector(".auth-layout");
   let lastUnits = -1;
   async function render() {
     if (!dock || onPlanPage) return;

@@ -55,3 +55,19 @@ Não ativar `PUBLIC_SITE_LIVE` antes de revisão editorial e acessibilidade. Pol
 A identidade por e-mail exige `MAIL_RELAY_URL`, `MAIL_RELAY_BEARER_TOKEN`, `MAIL_FROM` devidamente configurados, com provedor e domínio aprovados. Sem eles, endpoints de cadastro, reenvio e recuperação ficam indisponíveis com erro 503. Configurar na API, **fora do webroot e do repositório**. Ver `docs/email-relay.md`.
 
 Antes das migrações, comparar o nome do banco com o padrão `vivaion_empresas*`; confirmar que as novas restrições compostas da migração 003 não apontem para registros legados inconsistentes. Não aplicar migrações em UNYOM, na Área do Aluno ou em outros bancos.
+
+## Produção atual (montada em 11/12/2026)
+
+| Item | Valor |
+|---|---|
+| Domínio | https://empresas.vivaion.com.br (A → 186.194.49.174, certificado Let's Encrypt via webroot `/var/lib/letsencrypt`, renovação automática com reload do Apache) |
+| Código | `/srv/vivaion-empresas-prod` (clone deste repositório; `frontend/.env.production` local, fora do Git) |
+| Site estático | `/var/www/empresas.vivaion.com.br/dist` — publicar com `sudo /usr/local/sbin/vivaion-empresas-deploy-frontend` (guarda backup e aplica permissões `ubuntu:www-data`) |
+| API | systemd `vivaion-empresas-api`, `127.0.0.1:8092`, env `/etc/vivaion-empresas-api.env` (segredos próprios, nunca reutilizar os do HML) |
+| Banco | PostgreSQL `vivaion_empresas`, papel `vivaion_empresas` |
+| Preços | `vivaion-empresas-price-refresh.timer`, diário às 03:20 UTC |
+| Apache | `empresas.vivaion.com.br.conf` (HTTP → HTTPS) e `empresas.vivaion.com.br-ssl.conf` (site + proxy `/api/`) |
+
+Modo vitrine: `PUBLIC_SITE_LIVE=false` (noindex), `PUBLIC_AUTH_ENABLED=false`, `PUBLIC_EMAIL_ACTIONS_ENABLED=false`, `CORPORATE_PRICING_ENABLED=false`.
+
+Atualizar: `git pull` em `/srv/vivaion-empresas-prod`, build do frontend com Node ≥ 22.23.4, rodar o script de publicação; para a API, `npm run build --workspace=@vivaion/empresas-backend`, `npm run db:migrate` e `sudo systemctl restart vivaion-empresas-api`.

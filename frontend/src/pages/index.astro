@@ -1,103 +1,221 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
+import { professions } from "../lib/plan";
 ---
-<SiteLayout title="Capacitação corporativa" description="Cursos, formações e pós-graduações para impulsionar o desenvolvimento de pessoas e equipes. Conheça a Vivaion Empresas.">
-  <section class="hero">
-    <div class="container hero-grid">
-      <div>
-        <span class="eyebrow eyebrow--light">Instituto Vivaion · Soluções para empresas</span>
-        <h1>Capacitação para sua equipe, com a curadoria do <em>Instituto Vivaion.</em></h1>
-        <p class="hero-lead">Explore formações, confira público e modalidade e converse com a equipe sobre uma proposta corporativa. Você conhece as opções antes de assumir qualquer compromisso.</p>
-        <div class="action-row">
-          <a href="/catalogo/" class="button button--light">Explorar formações <span aria-hidden="true">↗</span></a>
-          <a href="/contato/" class="button button--white-outline">Solicitar proposta</a>
-        </div>
-        <p class="hero-micro">Cursos livres, formações e pós-graduações · Condições empresariais sujeitas à validação.</p>
-      </div>
-      <div class="hero-visual" aria-hidden="true">
-        <div class="orbit"></div>
-        <div class="orbit orbit--inner"></div>
-        <div class="orbit-center"><img src="/brand/simbolo-vivaion.png" alt="" /></div>
-        <div class="orbit-card orbit-card--top"><span class="orbit-card__icon">✧</span><strong>Aprender com propósito</strong><small>Desenvolvimento conectado ao trabalho.</small></div>
-        <div class="orbit-card orbit-card--bottom"><span class="orbit-card__icon">◉</span><strong>Crescimento em equipe</strong><small>Conhecimento para transformar práticas.</small></div>
-      </div>
-    </div>
-  </section>
-  <div class="trust-strip">
-    <div class="container trust-inner">
-      <div class="trust-item"><span>✦</span><span>Formações especializadas</span></div>
-      <div class="trust-item"><span>◎</span><span>Investimento em pessoas</span></div>
-      <div class="trust-item"><span>◇</span><span>Gestão de vagas</span></div>
-      <div class="trust-item"><span>↗</span><span>Desenvolvimento contínuo</span></div>
-    </div>
-  </div>
-  <section class="section section--soft">
-    <div class="container">
-      <div class="section-head"><div><span class="eyebrow">Catálogo institucional</span><h2>Formações reais para diferentes equipes.</h2><p class="section-intro">Conheça opções publicadas pela Vivaion. Disponibilidade, elegibilidade e condições são confirmadas com a equipe.</p></div><a class="inline-link" href="/catalogo/">Ver catálogo completo →</a></div>
-      <div id="home-featured-courses" class="feature-grid" aria-live="polite"><div class="state-panel">Carregando formações do catálogo…</div></div>
-    </div>
-  </section>
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <div><span class="eyebrow">Uma nova forma de investir em conhecimento</span><h2>Desenvolvimento que começa nas pessoas.</h2><p class="section-intro">Conteúdos orientados à prática profissional, com uma experiência corporativa que respeita a autonomia de cada aluno e a necessidade de gestão da empresa.</p></div>
-        <a class="inline-link" href="/para-empresas/">Saiba como funciona <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="feature-grid">
-        <article class="feature-card"><span class="feature-card__icon" aria-hidden="true">⌕</span><h3>Catálogo em um só lugar</h3><p>Encontre cursos, formações e pós-graduações por área de conhecimento, público e modalidade.</p></article>
-        <article class="feature-card"><span class="feature-card__icon" aria-hidden="true">✧</span><h3>Benefícios empresariais</h3><p>Condições corporativas planejadas para CNPJs verificados e investimentos em múltiplas matrículas.</p></article>
-        <article class="feature-card"><span class="feature-card__icon" aria-hidden="true">▣</span><h3>Organização de equipes</h3><p>Uma área dedicada para acompanhar pedidos, distribuição de vagas e evolução das matrículas.</p></article>
-      </div>
-    </div>
-  </section>
-  <section class="section section--soft">
-    <div class="container split">
-      <div class="illustration-panel" aria-hidden="true">
-        <div class="stack-card stack-card--a"><small>Programa de capacitação</small><strong>Aprendizagem que acompanha objetivos</strong><span class="chip">Pessoas em foco</span></div>
-        <div class="stack-card stack-card--b"><small>Gestão empresarial</small><strong>Um lugar para organizar suas vagas</strong><span class="chip">Processo simplificado</span></div>
-      </div>
-      <div>
-        <span class="eyebrow">Para líderes e organizações</span>
-        <h2>Uma escolha consciente para <em>evoluir juntos.</em></h2>
-        <p class="section-intro">Você pode estudar para ampliar sua própria atuação ou estruturar um plano de desenvolvimento para colaboradores. A experiência foi pensada para os dois caminhos.</p>
-        <ul class="check-list">
-          <li>Escolha formações alinhadas às necessidades da empresa.</li>
-          <li>Solicite benefícios comerciais por volume de matrículas.</li>
-          <li>Organize participantes sem perder o controle das vagas.</li>
+<SiteLayout title="Capacitação corporativa" description="Monte o plano de desenvolvimento da sua equipe com cursos, formações e pós-graduações do Instituto Vivaion, com desconto por volume.">
+  <section class="xp-hero">
+    <div class="xp-hero__aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="xp-hero__grid" aria-hidden="true"></div>
+    <div class="container xp-hero__layout">
+      <div class="xp-hero__copy">
+        <span class="eyebrow eyebrow--light">Instituto Vivaion · Para empresas</span>
+        <h1>Monte o plano de desenvolvimento da sua <em>equipe</em>.</h1>
+        <p class="hero-lead">Escolha a área, diga quantas pessoas vão estudar e veja na hora as formações indicadas e o desconto da turma. Sem compromisso: você revisa tudo antes de pedir a proposta.</p>
+        <button type="button" class="xp-searchbar" data-open-search="">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>Busque por tema, profissão ou formação</span>
+          <kbd>/</kbd>
+        </button>
+        <ul class="xp-hero__proof" aria-label="Destaques">
+          <li><strong data-count="products">47</strong><span>formações no catálogo</span></li>
+          <li><strong data-count="maxDiscount">40%</strong><span>de desconto máximo por volume</span></li>
+          <li><strong>3 min</strong><span>para montar um plano</span></li>
         </ul>
-        <a href="/como-funciona/" class="button button--primary">Entenda o processo <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="builder" id="builder" aria-labelledby="builder-title">
+        <div class="builder__head">
+          <span class="builder__badge">Simulador ao vivo</span>
+          <h2 id="builder-title">Plano em 3 passos</h2>
+        </div>
+        <fieldset class="builder__step">
+          <legend><span class="builder__n">1</span> Área da equipe</legend>
+          <div class="builder__chips" id="builder-professions">
+            {professions.map((p, i) => <button type="button" class="chip-toggle" data-profession={p.id} aria-pressed={i === 0 ? "true" : "false"}>{p.label}</button>)}
+          </div>
+        </fieldset>
+        <div class="builder__step">
+          <label class="builder__label" for="builder-size"><span class="builder__n">2</span> Pessoas na turma</label>
+          <div class="builder__size">
+            <input id="builder-size" type="range" min="1" max="30" value="5" />
+            <output id="builder-size-out" for="builder-size">5</output>
+          </div>
+        </div>
+        <div class="builder__step">
+          <span class="builder__label"><span class="builder__n">3</span> Formações indicadas <small>(toque para incluir)</small></span>
+          <ul class="builder__courses" id="builder-courses" aria-live="polite"><li class="builder__skeleton"></li><li class="builder__skeleton"></li><li class="builder__skeleton"></li></ul>
+        </div>
+        <div class="builder__result">
+          <div class="ring" id="builder-ring" style="--p:0">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="ring__track"/><circle cx="60" cy="60" r="52" class="ring__bar" pathLength="100"/></svg>
+            <div class="ring__label"><strong id="builder-discount">—</strong><small>de desconto</small></div>
+          </div>
+          <div class="builder__numbers">
+            <small>Investimento estimado</small>
+            <s id="builder-subtotal"></s>
+            <strong id="builder-total">—</strong>
+            <span id="builder-perhead"></span>
+          </div>
+        </div>
+        <button type="button" class="button button--light builder__cta" id="builder-cta" disabled>Levar para o plano <span aria-hidden="true">→</span></button>
+        <p class="builder__note" id="builder-note">Valores informativos a partir do preço à vista publicado em vivaion.com.br.</p>
       </div>
     </div>
   </section>
+
+  <section class="section xp-steps">
+    <div class="container">
+      <div class="section-head" data-reveal><div><span class="eyebrow">Como funciona</span><h2>Do interesse à turma matriculada, sem planilhas.</h2></div></div>
+      <ol class="steps" data-reveal>
+        <li><span class="steps__dot">01</span><h3>Explore</h3><p>Busque por tema, profissão ou formato. Cada formação mostra público, carga horária, módulos e docentes.</p></li>
+        <li><span class="steps__dot">02</span><h3>Monte o plano</h3><p>Defina quantas vagas quer em cada formação. O desconto da turma aparece na hora, conforme o plano cresce.</p></li>
+        <li><span class="steps__dot">03</span><h3>Receba a proposta</h3><p>A equipe Vivaion confirma valores, condições e prazos. Só depois disso você decide.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--deep xp-ladder">
+    <div class="container xp-ladder__layout">
+      <div data-reveal>
+        <span class="eyebrow eyebrow--light">Desconto por volume</span>
+        <h2>Quanto maior a turma, <em>maior o desconto.</em></h2>
+        <p class="section-intro">O desconto vale para o plano inteiro: some vagas de formações diferentes e a faixa sobe para todas elas.</p>
+        <a class="button button--light" href="/catalogo/">Começar pelo catálogo <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="stair" id="stair" data-reveal aria-label="Faixas de desconto"></div>
+    </div>
+  </section>
+
+  <section class="section xp-themes">
+    <div class="container">
+      <div class="section-head" data-reveal><div><span class="eyebrow">Explore por tema</span><h2>Áreas que a sua equipe pode dominar.</h2></div><a class="inline-link" href="/catalogo/">Ver todo o catálogo →</a></div>
+      <div class="theme-grid" id="theme-grid" data-reveal></div>
+    </div>
+  </section>
+
+  <section class="section section--soft xp-featured">
+    <div class="container">
+      <div class="section-head" data-reveal><div><span class="eyebrow">Em destaque</span><h2>Formações com turma aberta.</h2></div>
+        <div class="rail-controls"><button type="button" class="rail-btn" data-rail="-1" aria-label="Anteriores">←</button><button type="button" class="rail-btn" data-rail="1" aria-label="Próximas">→</button></div>
+      </div>
+    </div>
+    <div class="rail" id="featured-rail" tabindex="0" aria-label="Formações em destaque"></div>
+  </section>
+
   <section class="section">
-    <div class="container"><div class="cta-banner">
-      <div><span class="eyebrow eyebrow--light">O próximo passo da sua empresa</span><h2>Invista no que transforma resultados: pessoas.</h2><p>Comece conhecendo o catálogo ou converse com nossa equipe sobre uma proposta de capacitação.</p></div>
-      <div class="action-row"><a href="/cadastro/" class="button button--light">Criar conta empresarial</a><a href="/contato/" class="button button--white-outline">Falar com a equipe</a></div>
+    <div class="container"><div class="cta-banner cta-banner--glow" data-reveal>
+      <div><span class="eyebrow eyebrow--light">Prefere conversar?</span><h2>A equipe Vivaion monta o plano com você.</h2><p>Conte o objetivo da empresa e o perfil das pessoas. Sugerimos as formações e as condições ideais.</p></div>
+      <div class="action-row"><a href="/contato/" class="button button--light">Falar com a equipe</a><a href="/catalogo/" class="button button--white-outline">Explorar sozinho</a></div>
     </div></div>
   </section>
 </SiteLayout>
 <script>
-  const container = document.querySelector<HTMLElement>("#home-featured-courses");
-  async function showFeaturedCourses() {
-    if (!container) return;
-    try {
-      const response = await fetch("/api/catalog", { headers: { Accept: "application/json" } });
-      if (!response.ok) throw new Error("catalog_unavailable");
-      const data = await response.json();
-      const products = (data.products ?? []).slice(0, 3);
-      if (!products.length) throw new Error("catalog_empty");
-      container.replaceChildren();
-      for (const product of products) {
-        const card = document.createElement("article"); card.className = "feature-card feature-card--course";
-        const status = document.createElement("span"); status.className = "course-card__kind"; status.textContent = product.commercialStage === "prelaunch" ? "Pré-lançamento" : product.commercialStage === "available" ? "No catálogo" : "Consulte alternativas";
-        const title = document.createElement("h3"); title.textContent = product.title;
-        const area = document.createElement("p"); area.textContent = product.area + (product.deliveryMode ? " · " + product.deliveryMode : "");
-        const link = document.createElement("a"); link.className = "inline-link"; link.href = product.canonicalUrl; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Ver detalhes no site Vivaion ↗";
-        card.append(status, title, area, link); container.append(card);
-      }
-    } catch {
-      container.innerHTML = '<div class="state-panel">O catálogo está temporariamente indisponível. <a class="inline-link" href="/catalogo/">Tentar novamente no catálogo →</a></div>';
-    }
+  import { loadCatalog, matchesProfession, kindLabels, modeLabels, money, percent, discountFor, ladder, themeLabel, courseUrl, seatStepper, setQuantity, quantityOf, planUnits, MAX_UNITS, toast, el, type CatalogState, type Product } from "../lib/plan";
+
+  const sizeInput = document.querySelector<HTMLInputElement>("#builder-size")!;
+  const sizeOut = document.querySelector<HTMLOutputElement>("#builder-size-out")!;
+  const coursesList = document.querySelector<HTMLUListElement>("#builder-courses")!;
+  const cta = document.querySelector<HTMLButtonElement>("#builder-cta")!;
+  const ring = document.querySelector<HTMLElement>("#builder-ring")!;
+  let profession = "fono"; let picked = new Set<string>(); let suggestions: Product[] = [];
+
+  function animateNumber(node: HTMLElement, to: number, format: (n: number) => string) {
+    const from = Number(node.dataset.value ?? 0); node.dataset.value = String(to);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { node.textContent = format(to); return; }
+    const start = performance.now();
+    const tick = (t: number) => { const k = Math.min(1, (t - start) / 450); const e = 1 - Math.pow(1 - k, 3); node.textContent = format(Math.round(from + (to - from) * e)); if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
   }
-  showFeaturedCourses();
+
+  function pickSuggestions(state: CatalogState) {
+    const pool = state.products.filter((p) => p.commercialStage === "available" && state.prices.has(p.id) && matchesProfession(p, profession));
+    const order = { "curso-livre": 0, formacao: 1, pos: 2 } as Record<string, number>;
+    // Mix: one short course, one formation and one postgraduate when available.
+    const byKind = ["curso-livre", "formacao", "pos"].map((k) => pool.filter((p) => p.kind === k));
+    const mix = byKind.map((list) => list[0]).filter(Boolean) as Product[];
+    for (const p of pool) { if (mix.length >= 3) break; if (!mix.includes(p)) mix.push(p); }
+    suggestions = mix.slice(0, 3).sort((a, b) => order[a.kind] - order[b.kind]);
+    picked = new Set(suggestions.slice(0, 1).map((p) => p.id));
+  }
+
+  function renderBuilder(state: CatalogState) {
+    const size = Number(sizeInput.value); sizeOut.textContent = String(size);
+    sizeInput.style.setProperty("--fill", `${((size - 1) / 29) * 100}%`);
+    coursesList.replaceChildren(...(suggestions.length ? suggestions.map((p) => {
+      const price = state.prices.get(p.id)!; const on = picked.has(p.id);
+      const btn = el("button", { type: "button", class: "pick" + (on ? " is-on" : ""), attrs: { "aria-pressed": String(on) } },
+        el("span", { class: "pick__check", attrs: { "aria-hidden": "true" } }),
+        el("span", { class: "pick__body" }, el("small", { textContent: `${kindLabels[p.kind]} · ${p.workload ?? p.area}` }), el("strong", { textContent: p.title })),
+        el("span", { class: "pick__price", textContent: money(price.unitPriceCents) }));
+      btn.addEventListener("click", () => { picked.has(p.id) ? picked.delete(p.id) : picked.add(p.id); renderBuilder(state); });
+      return el("li", {}, btn);
+    }) : [el("li", { class: "builder__empty", textContent: "Ainda não há formações com preço publicado para esta área. Fale com a equipe." })]));
+    const units = size * picked.size;
+    const subtotal = [...picked].reduce((s, id) => s + (state.prices.get(id)?.unitPriceCents ?? 0) * size, 0);
+    const bps = discountFor(units, state);
+    const total = [...picked].reduce((s, id) => s + Math.round((state.prices.get(id)?.unitPriceCents ?? 0) * (10000 - bps) / 10000) * size, 0);
+    ring.style.setProperty("--p", String(bps / 100));
+    animateNumber(document.querySelector("#builder-discount")!, bps / 100, (n) => `${n}%`);
+    animateNumber(document.querySelector("#builder-total")!, total, (n) => (units ? money(n) : "—"));
+    document.querySelector("#builder-subtotal")!.textContent = units && bps ? money(subtotal) : "";
+    document.querySelector("#builder-perhead")!.textContent = units ? `${money(Math.round(total / size))} por pessoa · ${units} ${units === 1 ? "vaga" : "vagas"}` : "Inclua ao menos uma formação";
+    const over = planUnits() + units > MAX_UNITS;
+    cta.disabled = !units || units > MAX_UNITS;
+    cta.firstChild!.textContent = units > MAX_UNITS ? "Mais de 50 vagas: fale com a equipe " : `Levar ${units} ${units === 1 ? "vaga" : "vagas"} para o plano `;
+    document.querySelector("#builder-note")!.textContent = over && units <= MAX_UNITS ? "Seu plano já tem vagas; o total pode passar de 50. Revise no plano." : "Valores informativos a partir do preço à vista publicado em vivaion.com.br.";
+  }
+
+  function renderStair(state: CatalogState) {
+    const steps = ladder(state); const max = Math.max(...steps.map((s) => s.discountBps), 1);
+    const stair = document.querySelector<HTMLElement>("#stair")!;
+    stair.replaceChildren(...steps.map((s, i) => el("div", { class: "stair__step", attrs: { style: `--h:${(s.discountBps / max) * 100}%;--i:${i}` } },
+      el("div", { class: "stair__bar" }, el("strong", { textContent: percent(s.discountBps) })),
+      el("span", { textContent: s.minimumSeats === 1 ? "1 vaga" : `${s.minimumSeats}+ vagas` }))));
+  }
+
+  function renderThemes(state: CatalogState) {
+    const counts = new Map<string, number>();
+    for (const p of state.products) for (const t of p.themes ?? []) counts.set(t, (counts.get(t) ?? 0) + 1);
+    const grid = document.querySelector<HTMLElement>("#theme-grid")!;
+    grid.replaceChildren(...[...counts].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id, n], i) =>
+      el("a", { class: "theme-tile", href: `/catalogo/?tema=${encodeURIComponent(id)}`, attrs: { style: `--i:${i}` } },
+        el("span", { class: "theme-tile__n", textContent: String(n).padStart(2, "0") }),
+        el("strong", { textContent: themeLabel(id) }),
+        el("small", { textContent: `${n} ${n === 1 ? "formação" : "formações"} →` }))));
+  }
+
+  function renderRail(state: CatalogState) {
+    const rail = document.querySelector<HTMLElement>("#featured-rail")!;
+    const items = state.products.filter((p) => p.commercialStage === "available" && state.prices.has(p.id)).slice(0, 10);
+    rail.replaceChildren(...items.map((p) => {
+      const price = state.prices.get(p.id)!;
+      return el("article", { class: `xp-card kind-${p.kind}` },
+        el("div", { class: "xp-card__top" }, el("span", { class: "xp-card__kind", textContent: kindLabels[p.kind] }), p.deliveryMode && modeLabels[p.deliveryMode] ? el("span", { class: "xp-card__mode", textContent: modeLabels[p.deliveryMode] }) : null),
+        el("a", { href: courseUrl(p), class: "xp-card__title" }, el("h3", { textContent: p.title })),
+        el("p", { class: "xp-card__summary", textContent: p.summary }),
+        el("div", { class: "xp-card__price" }, el("small", { textContent: "a partir de" }), el("strong", { textContent: money(Math.round(price.unitPriceCents * (10000 - discountFor(1, state)) / 10000)) }), el("s", { textContent: money(price.unitPriceCents) })),
+        seatStepper(p, state, { compact: true }));
+    }));
+    document.querySelectorAll<HTMLButtonElement>("[data-rail]").forEach((b) => b.addEventListener("click", () => rail.scrollBy({ left: Number(b.dataset.rail) * rail.clientWidth * 0.8, behavior: "smooth" })));
+  }
+
+  loadCatalog().then((state) => {
+    document.querySelector('[data-count="products"]')!.textContent = String(state.products.length);
+    const best = Math.max(state.baseDiscountBps, ...state.tiers.map((t) => t.discountBps));
+    if (best) document.querySelector('[data-count="maxDiscount"]')!.textContent = percent(best);
+    pickSuggestions(state); renderBuilder(state); renderStair(state); renderThemes(state); renderRail(state);
+    document.querySelectorAll<HTMLButtonElement>("#builder-professions [data-profession]").forEach((b) => b.addEventListener("click", () => {
+      profession = b.dataset.profession ?? ""; document.querySelectorAll("#builder-professions [data-profession]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      pickSuggestions(state); renderBuilder(state);
+    }));
+    sizeInput.addEventListener("input", () => renderBuilder(state));
+    cta.addEventListener("click", () => {
+      const size = Number(sizeInput.value);
+      for (const id of picked) setQuantity(id, quantityOf(id) + size);
+      toast(`Plano atualizado: ${planUnits()} vagas no total.`);
+      cta.classList.add("is-done"); setTimeout(() => location.assign("/carrinho/"), 450);
+    });
+  }).catch(() => {
+    coursesList.replaceChildren(el("li", { class: "builder__empty", textContent: "O catálogo está temporariamente indisponível. Tente novamente em instantes." }));
+  });
 </script>

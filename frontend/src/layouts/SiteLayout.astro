@@ -1,7 +1,10 @@
 ---
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import PlanDock from "../components/PlanDock.astro";
+import CommandPalette from "../components/CommandPalette.astro";
 import "../styles/global.css";
+import "../styles/experience.css";
 
 interface Props {
   title: string;
@@ -29,5 +32,16 @@ const isLive = import.meta.env.PUBLIC_SITE_LIVE === "true";
     <Header />
     <main id="conteudo"><slot /></main>
     <Footer />
+    <PlanDock />
+    <CommandPalette />
+    <script>
+      // Reveal-on-scroll. Elements stay visible if JS or IntersectionObserver are missing.
+      const targets = document.querySelectorAll<HTMLElement>("[data-reveal]");
+      if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("can-reveal");
+        const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-revealed"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+        targets.forEach((t) => io.observe(t));
+      }
+    </script>
   </body>
 </html>

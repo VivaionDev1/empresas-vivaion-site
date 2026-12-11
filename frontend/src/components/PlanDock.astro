@@ -1,0 +1,48 @@
+<aside class="plan-dock" id="plan-dock" aria-label="Plano da equipe" hidden>
+  <div class="plan-dock__inner">
+    <div class="plan-dock__summary">
+      <span class="plan-dock__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 10.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6M20 19v-1.4a3.2 3.2 0 0 0-2.4-3.1M15.5 4.6a3 3 0 0 1 0 5.8"/></svg></span>
+      <div>
+        <strong id="plan-dock-title">Plano da equipe</strong>
+        <small id="plan-dock-meta">0 vagas</small>
+      </div>
+    </div>
+    <div class="plan-dock__meter">
+      <div class="tier-meter" id="plan-dock-meter" aria-hidden="true"></div>
+      <small id="plan-dock-nudge"></small>
+    </div>
+    <div class="plan-dock__total">
+      <small>Estimativa</small>
+      <strong id="plan-dock-total">—</strong>
+    </div>
+    <a class="button button--light button--small plan-dock__cta" href="/carrinho/">Revisar plano <span aria-hidden="true">→</span></a>
+  </div>
+</aside>
+<script>
+  import { loadCatalog, readPlan, planTotals, ladder, nextTier, money, percent, onPlanChange, el } from "../lib/plan";
+  const dock = document.querySelector<HTMLElement>("#plan-dock");
+  const onPlanPage = location.pathname.startsWith("/carrinho");
+  let lastUnits = -1;
+  async function render() {
+    if (!dock || onPlanPage) return;
+    const lines = readPlan();
+    if (!lines.length) { dock.hidden = true; document.body.classList.remove("has-plan-dock"); lastUnits = 0; return; }
+    let state;
+    try { state = await loadCatalog(); } catch { return; }
+    const totals = planTotals(lines, state);
+    const courses = lines.filter((l) => state.byId.has(l.productId)).length;
+    dock.hidden = false; document.body.classList.add("has-plan-dock");
+    dock.querySelector("#plan-dock-meta")!.textContent = `${totals.units} ${totals.units === 1 ? "vaga" : "vagas"} · ${courses} ${courses === 1 ? "formação" : "formações"}`;
+    dock.querySelector("#plan-dock-total")!.textContent = totals.total ? money(totals.total) : "Sob consulta";
+    const meter = dock.querySelector<HTMLElement>("#plan-dock-meter")!;
+    meter.replaceChildren(...ladder(state).map((tier) => el("span", { class: "tier-meter__step" + (totals.units >= tier.minimumSeats ? " is-on" : ""), title: `${tier.minimumSeats}+ vagas: ${percent(tier.discountBps)}` }, el("b", { textContent: percent(tier.discountBps) }))));
+    const next = nextTier(totals.units, state.tiers);
+    dock.querySelector("#plan-dock-nudge")!.innerHTML = "";
+    dock.querySelector("#plan-dock-nudge")!.append(next
+      ? el("span", {}, `Desconto atual `, el("b", { textContent: percent(totals.discountBps) }), ` · mais ${next.minimumSeats - totals.units} ${next.minimumSeats - totals.units === 1 ? "vaga" : "vagas"} para `, el("b", { textContent: percent(next.discountBps) }))
+      : el("span", {}, "Maior faixa atingida: ", el("b", { textContent: percent(totals.discountBps) })));
+    if (lastUnits >= 0 && totals.units > lastUnits) { dock.classList.remove("is-bumped"); void dock.offsetWidth; dock.classList.add("is-bumped"); }
+    lastUnits = totals.units;
+  }
+  render(); onPlanChange(render);
+</script>

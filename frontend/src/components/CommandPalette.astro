@@ -1,0 +1,72 @@
+<dialog class="palette" id="palette" aria-label="Buscar formações">
+  <div class="palette__box">
+    <div class="palette__search">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input id="palette-input" type="search" placeholder="Busque por tema, profissão ou formação…" autocomplete="off" aria-controls="palette-results" aria-autocomplete="list" role="combobox" aria-expanded="true" />
+      <kbd>Esc</kbd>
+    </div>
+    <div class="palette__quick" id="palette-quick">
+      <span>Atalhos</span>
+      <button type="button" data-q="Disfagia">Disfagia</button>
+      <button type="button" data-q="Comunicação Alternativa">CAA</button>
+      <button type="button" data-q="Saúde mental">Saúde mental</button>
+      <button type="button" data-q="Oratória">Oratória</button>
+      <button type="button" data-q="Pós-graduação">Pós-graduações</button>
+    </div>
+    <ul class="palette__results" id="palette-results" role="listbox" aria-label="Resultados"></ul>
+    <footer class="palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd> navegar</span><span><kbd>Enter</kbd> abrir</span><span><kbd>+</kbd> adicionar vaga</span></footer>
+  </div>
+</dialog>
+<script>
+  import { loadCatalog, searchText, normalize, kindLabels, money, courseUrl, setQuantity, quantityOf, toast, el, type Product, type CatalogState } from "../lib/plan";
+  const dialog = document.querySelector<HTMLDialogElement>("#palette");
+  const input = document.querySelector<HTMLInputElement>("#palette-input");
+  const list = document.querySelector<HTMLUListElement>("#palette-results");
+  let state: CatalogState | undefined; let results: Product[] = []; let active = 0;
+  async function open(query = "") {
+    if (!dialog || !input) return;
+    if (!dialog.open) dialog.showModal();
+    input.value = query; input.focus(); document.documentElement.classList.add("is-locked");
+    try { state ??= await loadCatalog(); } catch { /* render shows an empty state */ }
+    render();
+  }
+  function close() { dialog?.close(); }
+  dialog?.addEventListener("close", () => document.documentElement.classList.remove("is-locked"));
+  dialog?.addEventListener("click", (e) => { if (e.target === dialog) close(); });
+  function render() {
+    if (!list || !input) return;
+    const terms = normalize(input.value.trim()).split(/\s+/).filter(Boolean);
+    const pool = state?.products ?? [];
+    results = (terms.length ? pool.filter((p) => { const t = searchText(p); return terms.every((term) => t.includes(term)); }) : pool.filter((p) => p.commercialStage === "available")).slice(0, 8);
+    active = Math.min(active, Math.max(0, results.length - 1));
+    list.replaceChildren(...results.map((p, i) => {
+      const price = state?.prices.get(p.id);
+      const q = quantityOf(p.id);
+      const item = el("li", { class: "palette__item" + (i === active ? " is-active" : ""), id: `palette-opt-${i}`, attrs: { role: "option", "aria-selected": String(i === active) } },
+        el("a", { href: courseUrl(p), class: "palette__link" },
+          el("span", { class: `palette__kind kind-${p.kind}`, textContent: kindLabels[p.kind] ?? "Formação" }),
+          el("strong", { textContent: p.title }),
+          el("small", { textContent: [p.area, price ? `a partir de ${money(price.unitPriceCents)}` : null].filter(Boolean).join(" · ") })),
+        price && p.commercialStage === "available" ? el("button", { type: "button", class: "palette__add" + (q ? " is-in" : ""), textContent: q ? `${q} ✓` : "+", attrs: { "aria-label": `Adicionar ${p.title} ao plano` }, onclick: () => { setQuantity(p.id, q + 1); toast(`${p.title} adicionada ao plano.`); render(); } }) : null);
+      item.addEventListener("mousemove", () => { if (active !== i) { active = i; paint(); } });
+      return item;
+    }));
+    if (!results.length) list.append(el("li", { class: "palette__empty", textContent: state ? "Nada encontrado. Tente outro tema ou profissão." : "Carregando catálogo…" }));
+    input.setAttribute("aria-activedescendant", results.length ? `palette-opt-${active}` : "");
+  }
+  function paint() { list?.querySelectorAll(".palette__item").forEach((n, i) => { n.classList.toggle("is-active", i === active); n.setAttribute("aria-selected", String(i === active)); }); input?.setAttribute("aria-activedescendant", `palette-opt-${active}`); list?.querySelector(".is-active")?.scrollIntoView({ block: "nearest" }); }
+  input?.addEventListener("input", () => { active = 0; render(); });
+  input?.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); active = Math.min(active + 1, results.length - 1); paint(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); active = Math.max(active - 1, 0); paint(); }
+    else if (e.key === "Enter" && results[active]) { e.preventDefault(); location.assign(courseUrl(results[active])); }
+    else if ((e.key === "+" ) && results[active] && state?.prices.has(results[active].id)) { e.preventDefault(); const p = results[active]; setQuantity(p.id, quantityOf(p.id) + 1); toast(`${p.title} adicionada ao plano.`); render(); }
+  });
+  document.querySelectorAll<HTMLButtonElement>("#palette-quick [data-q]").forEach((b) => b.addEventListener("click", () => { if (input) { input.value = b.dataset.q ?? ""; active = 0; render(); input.focus(); } }));
+  document.addEventListener("click", (e) => { const trigger = (e.target as HTMLElement).closest<HTMLElement>("[data-open-search]"); if (trigger) { e.preventDefault(); open(trigger.dataset.openSearch ?? ""); } });
+  document.addEventListener("keydown", (e) => {
+    const typing = e.target instanceof HTMLElement && (e.target.matches("input, textarea, select") || e.target.isContentEditable);
+    if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) { e.preventDefault(); dialog?.open ? close() : open(); }
+    else if (e.key === "/" && !typing && !dialog?.open) { e.preventDefault(); open(); }
+  });
+</script>

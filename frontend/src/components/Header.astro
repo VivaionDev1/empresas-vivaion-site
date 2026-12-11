@@ -4,28 +4,33 @@ const isLive = import.meta.env.PUBLIC_SITE_LIVE === "true";
 const menu = [
   { href: "/catalogo/", label: "Catálogo" },
   { href: "/para-empresas/", label: "Para empresas" },
-  { href: "/beneficios/", label: "Benefícios" },
   { href: "/como-funciona/", label: "Como funciona" }
 ];
+const ctaHref = isLive ? "/cadastro/" : "https://wa.me/554588042562?text=Ol%C3%A1%2C%20quero%20conversar%20sobre%20capacita%C3%A7%C3%A3o%20para%20minha%20empresa.";
 ---
 <header class="site-header" id="site-header">
   <div class="container header-inner">
     <a class="brand" href="/" aria-label="Vivaion Empresas, início">
-      <img class="brand__logo" src="/brand/logotipo-branca-folha.png" alt="Vivaion" />
+      <img class="brand__logo" src="/brand/logotipo-branca-folha.png" alt="Vivaion" width="174" height="50" />
       <span class="brand__division">Empresas</span>
     </a>
+    <button type="button" class="header-search" data-open-search="" aria-label="Buscar formações (atalho Ctrl+K)">
+      <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Buscar</span><kbd class="header-search__kbd">⌘K</kbd>
+    </button>
     <button type="button" class="menu-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="header-navigation">
       <span></span><span></span><span></span>
     </button>
     <nav id="header-navigation" class="main-nav" aria-label="Navegação principal">
       {menu.map((item) => <a href={item.href} aria-current={path === item.href ? "page" : undefined}>{item.label}</a>)}
-      <a href="/carrinho/" class="header-cart" aria-label="Carrinho"><span aria-hidden="true">Sacola</span><span class="header-cart__count" id="cart-count">0</span></a>
+      <a href="/carrinho/" class="header-plan" aria-current={path === "/carrinho/" ? "page" : undefined}><span>Plano da equipe</span><span class="header-plan__count" id="cart-count" aria-label="vagas no plano">0</span></a>
       <a href="/entrar/" class="main-nav__login">Entrar</a>
-      <a href={isLive ? "/cadastro/" : "https://wa.me/554588042562?text=Ol%C3%A1%2C%20quero%20conversar%20sobre%20capacita%C3%A7%C3%A3o%20para%20minha%20empresa."} class="button button--small button--primary" target={isLive ? undefined : "_blank"} rel={isLive ? undefined : "noopener noreferrer"}>{isLive ? "Criar conta empresarial" : "Falar com a equipe"} <span aria-hidden="true">↗</span></a>
+      <a href={ctaHref} class="button button--small button--primary" target={isLive ? undefined : "_blank"} rel={isLive ? undefined : "noopener noreferrer"}>{isLive ? "Criar conta" : "Falar com a equipe"} <span aria-hidden="true">↗</span></a>
     </nav>
   </div>
 </header>
 <script>
+  import { planUnits, onPlanChange } from "../lib/plan";
   const header = document.querySelector<HTMLElement>(".site-header");
   const toggle = header?.querySelector<HTMLButtonElement>(".menu-toggle");
   const nav = header?.querySelector<HTMLElement>(".main-nav");
@@ -35,19 +40,17 @@ const menu = [
     toggle.setAttribute("aria-label", isOpen ? "Abrir menu" : "Fechar menu");
     nav?.classList.toggle("is-open", !isOpen);
   });
-  nav?.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
-    toggle?.setAttribute("aria-expanded", "false");
-    nav.classList.remove("is-open");
-  }));
-  const cartCount = header?.querySelector<HTMLElement>("#cart-count");
-  function updateCartCount() {
-    try {
-      const raw = JSON.parse(localStorage.getItem("vivaion-empresas-cart-v1") ?? "[]");
-      const quantity = Array.isArray(raw) ? raw.reduce((sum, row) => sum + (Number.isInteger(row?.quantity) ? Math.max(0, row.quantity) : 0), 0) : 0;
-      if (cartCount) cartCount.textContent = String(quantity);
-    } catch { if (cartCount) cartCount.textContent = "0"; }
+  nav?.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => { toggle?.setAttribute("aria-expanded", "false"); nav.classList.remove("is-open"); }));
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+  const kbd = header?.querySelector(".header-search__kbd"); if (kbd && !isMac) kbd.textContent = "Ctrl K";
+  const count = header?.querySelector<HTMLElement>("#cart-count");
+  let previous = -1;
+  function updateCount() {
+    const units = planUnits();
+    if (count) { count.textContent = String(units); count.classList.toggle("is-filled", units > 0); if (previous >= 0 && units > previous) { count.classList.remove("is-pop"); void count.offsetWidth; count.classList.add("is-pop"); } }
+    previous = units;
   }
-  updateCartCount();
-  window.addEventListener("storage", updateCartCount);
-  window.addEventListener("vivaion:cart-updated", updateCartCount);
+  updateCount(); onPlanChange(updateCount);
+  const onScroll = () => header?.classList.toggle("is-scrolled", window.scrollY > 12);
+  onScroll(); window.addEventListener("scroll", onScroll, { passive: true });
 </script>

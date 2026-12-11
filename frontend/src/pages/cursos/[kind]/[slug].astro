@@ -3,16 +3,19 @@ import SiteLayout from "../../../layouts/SiteLayout.astro";
 import catalog from "../../../../../data/catalog-v1.json";
 import details from "../../../../../data/course-details.json";
 
+type Academic = { modules: Array<{ title: string; description?: string }>; professors: Array<{ name: string }> };
+type CourseProduct = { id: string; kind: string; slug: string; title: string; summary: string; area: string; audienceLabel: string; workload?: string | null; deliveryMode?: string; commercialStage: string; canonicalUrl: string };
+
 export function getStaticPaths() {
-  return catalog.products.map((product) => ({
+  return (catalog.products as CourseProduct[]).map((product) => ({
     params: { kind: product.kind, slug: product.slug },
-    props: { product, academic: details.courses[product.id] ?? { modules: [], professors: [] } }
+    props: { product, academic: (details.courses as Record<string, Academic>)[product.id] ?? { modules: [], professors: [] } }
   }));
 }
 
-const { product, academic } = Astro.props;
-const modeLabels = { live: "Ao vivo", recorded: "Gravada", online: "Online", hybrid: "Híbrida", "in-person": "Presencial", unspecified: "Modalidade a confirmar" };
-const kindLabels = { pos: "Pós-graduação", formacao: "Formação", "curso-livre": "Curso livre" };
+const { product, academic } = Astro.props as { product: CourseProduct; academic: Academic };
+const modeLabels: Record<string, string> = { live: "Ao vivo", recorded: "Gravada", online: "Online", hybrid: "Híbrida", "in-person": "Presencial", unspecified: "Modalidade a confirmar" };
+const kindLabels: Record<string, string> = { pos: "Pós-graduação", formacao: "Formação", "curso-livre": "Curso livre" };
 const stageLabel = product.commercialStage === "available" ? "Inscrições no site oficial" : product.commercialStage === "prelaunch" ? "Pré-lançamento" : "Inscrições encerradas";
 const actionLabel = product.commercialStage === "available" ? "Ver condições e matrícula →" : product.commercialStage === "prelaunch" ? "Acompanhar o pré-lançamento →" : "Consultar alternativas →";
 ---
@@ -21,7 +24,7 @@ const actionLabel = product.commercialStage === "available" ? "Ver condições e
   <section class="page-hero course-detail-hero">
     <div class="container">
       <a class="course-back-link" href="/catalogo/">← Voltar ao catálogo</a>
-      <div class="course-detail-meta"><span>{kindLabels[product.kind] ?? "Formação"}</span><span>{modeLabels[product.deliveryMode] ?? "Modalidade a confirmar"}</span><span>{stageLabel}</span></div>
+      <div class="course-detail-meta"><span>{kindLabels[product.kind] ?? "Formação"}</span><span>{modeLabels[product.deliveryMode ?? "unspecified"] ?? "Modalidade a confirmar"}</span><span>{stageLabel}</span></div>
       <h1>{product.title}</h1>
       <p>{product.summary}</p>
       <div class="course-detail-facts">
@@ -52,38 +55,35 @@ const actionLabel = product.commercialStage === "available" ? "Ver condições e
         </section>
       </div>
 
-      <aside class="course-next-step" aria-labelledby="course-next-step-title">
-        <span class="eyebrow">Próximo passo</span>
-        <h2 id="course-next-step-title">Matrícula e condições</h2>
-        <p>Valores, disponibilidade, pré-requisitos e matrícula são confirmados no canal oficial da Vivaion.</p>
-        {product.commercialStage === "available" && <>
-          <p class="course-detail-price" id="course-price" aria-live="polite">Consultando preço oficial à vista…</p>
-          <button class="button button--outline" id="add-course-cart" type="button" data-product-id={product.id} disabled>Adicionar ao carrinho</button>
-          <a class="course-cart-link" href="/carrinho/">Ver carrinho</a>
-        </>}
-        <a class="button button--primary" href={product.canonicalUrl} target="_blank" rel="noopener noreferrer">{actionLabel}</a>
-        <small>Você continuará na página institucional desta formação. A prévia Empresas não coleta pagamento nem confirma matrícula.</small>
+      <aside class="planner" id="planner" data-product-id={product.id} data-stage={product.commercialStage} aria-labelledby="planner-title">
+        <span class="eyebrow">Para a sua equipe</span>
+        <h2 id="planner-title">{product.commercialStage === "available" ? "Quantas vagas?" : "Próximo passo"}</h2>
+        {product.commercialStage === "available" ? <>
+          <div class="planner__price" id="planner-price" aria-live="polite"><small>Consultando preço oficial à vista…</small></div>
+          <div class="planner__tiers" id="planner-tiers" aria-label="Faixas de desconto"></div>
+          <div id="planner-stepper"></div>
+          <a class="button button--primary" href="/carrinho/">Revisar plano da equipe →</a>
+        </> : <p>{product.commercialStage === "prelaunch" ? "Esta formação está em pré-lançamento. Avisamos quando a turma abrir." : "As inscrições estão encerradas. A equipe indica alternativas."}</p>}
+        <a class="button button--outline button--small" href={product.canonicalUrl} target="_blank" rel="noopener noreferrer">{actionLabel}</a>
+        <small>Valores são prévias com base no preço à vista do site oficial. A proposta final é confirmada pela equipe Vivaion; nenhum pagamento é feito aqui.</small>
       </aside>
     </div>
   </section>
 </SiteLayout>
-{product.commercialStage === "available" && <script define:vars={{ productId: product.id }}>
-  const priceLabel = document.querySelector("#course-price");
-  const addButton = document.querySelector("#add-course-cart");
-  fetch("/api/commercial/catalog").then((response) => response.ok ? response.json() : Promise.reject())
-    .then((data) => {
-      const price = data.products.find((row) => row.productId === productId);
-      if (!price) throw new Error("price_unavailable");
-      if (priceLabel) priceLabel.textContent = `${price.priceLabel}: ${(price.unitPriceCents/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}`;
-      if (addButton) { addButton.disabled = false; addButton.addEventListener("click", () => {
-        let cart = [];
-        try { const parsed = JSON.parse(localStorage.getItem("vivaion-empresas-cart-v1") ?? "[]"); if (Array.isArray(parsed)) cart = parsed; } catch { /* reset invalid local cart */ }
-        const total = cart.reduce((sum, line) => sum + (Number.isInteger(line?.quantity) ? line.quantity : 0), 0);
-        if (total >= 50) { alert("O carrinho permite até 50 unidades."); return; }
-        const existing = cart.find((line) => line.productId === productId);
-        if (existing) existing.quantity = Math.min(50, existing.quantity + 1); else cart.push({productId,quantity:1});
-        localStorage.setItem("vivaion-empresas-cart-v1",JSON.stringify(cart));
-        window.dispatchEvent(new Event("vivaion:cart-updated")); window.location.assign("/carrinho/");
-      }); }
-    }).catch(() => { if(priceLabel)priceLabel.textContent="Preço temporariamente indisponível; consulte a página oficial."; });
-</script>}
+<script>
+  import { loadCatalog, seatStepper, money, percent, ladder, discountFor, planUnits, onPlanChange, el } from "../../../lib/plan";
+  const planner = document.querySelector<HTMLElement>("#planner");
+  const id = planner?.dataset.productId ?? "";
+  if (planner?.dataset.stage === "available") loadCatalog().then((state) => {
+    const product = state.byId.get(id); const price = state.prices.get(id);
+    const priceBox = document.querySelector<HTMLElement>("#planner-price")!;
+    if (!product || !price) { priceBox.replaceChildren(el("small", { textContent: "Preço temporariamente indisponível; consulte a página oficial." })); return; }
+    document.querySelector("#planner-stepper")!.append(seatStepper(product, state));
+    const render = () => {
+      const q = Math.max(1, planUnits()); const bps = discountFor(q, state);
+      priceBox.replaceChildren(el("strong", { textContent: money(Math.round(price.unitPriceCents * (10000 - bps) / 10000)) }), el("s", { textContent: money(price.unitPriceCents) }), el("small", { textContent: `por vaga, com ${percent(bps)} de desconto para um plano de ${q} ${q === 1 ? "vaga" : "vagas"}. Some vagas de qualquer formação para subir de faixa.` }));
+      document.querySelector("#planner-tiers")!.replaceChildren(...ladder(state).map((t) => el("span", { class: q >= t.minimumSeats ? "is-on" : "" }, el("b", { textContent: percent(t.discountBps) }), `${t.minimumSeats}+`)));
+    };
+    render(); onPlanChange(render);
+  }).catch(() => {});
+</script>

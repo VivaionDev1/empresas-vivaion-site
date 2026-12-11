@@ -1,243 +1,182 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
 ---
-<SiteLayout title="Catálogo de cursos" description="Explore o catálogo Vivaion Empresas por área, modalidade e tipo de formação.">
-  <section class="section catalog-section"><div class="container catalog-explorer">
-    <header class="catalog-heading"><span class="eyebrow">Vivaion Empresas</span><h1>Catálogo de formações</h1></header>
-    <div class="catalog-filter-panel">
-      <label class="field catalog-search">O que você quer encontrar?<input id="search" type="search" placeholder="Busque por curso, tema ou profissão" autocomplete="off" /></label>
-      <div class="catalog-suggestions" aria-label="Sugestões de busca"><span>Em destaque</span><button type="button" data-query="Comunicação Alternativa">Comunicação Alternativa</button><button type="button" data-query="Disfagia">Disfagia</button><button type="button" data-query="TCC">TCC</button><button type="button" data-query="Saúde Mental">Saúde Mental</button></div>
-
-      <section class="catalog-facet-block" aria-labelledby="nature-title">
-        <h2 id="nature-title" class="catalog-facet-title">Tipo de formação</h2>
-        <div class="catalog-pills">
-        <button class="catalog-pill catalog-pill--nature is-active" type="button" data-nature="">Todas</button>
-        <button class="catalog-pill catalog-pill--nature" type="button" data-nature="pos">Pós-graduações</button>
-        <button class="catalog-pill catalog-pill--nature" type="button" data-nature="other">Cursos e formações</button>
-        </div>
-      </section>
-
-      <section class="catalog-facet-block" aria-labelledby="profession-title">
-        <h2 id="profession-title" class="catalog-facet-title">Área profissional</h2>
-        <div class="catalog-pills" id="profession-facets">
-          <button class="catalog-pill is-active" type="button" data-profession="">Todas as áreas</button>
-          <button class="catalog-pill" type="button" data-profession="Fonoaudiologia">Fonoaudiologia</button>
-          <button class="catalog-pill" type="button" data-profession="Psicologia">Psicologia</button>
-          <button class="catalog-pill" type="button" data-profession="Psicopedagogia">Psicopedagogia</button>
-          <button class="catalog-pill" type="button" data-profession="Psicanálise">Psicanálise</button>
-          <button class="catalog-pill" type="button" data-profession="Psiquiatria">Psiquiatria</button>
-        </div>
-      </section>
-
-      <details class="catalog-advanced" id="advanced-filters">
-        <summary><span>Mais filtros</span><span class="catalog-advanced__toggle" aria-hidden="true">⌄</span></summary>
-        <div class="catalog-advanced__content">
-        <div class="catalog-filter-group"><span class="catalog-filter-label">Formato</span><div class="catalog-pills" id="format-facets"><button class="catalog-pill is-active" type="button" data-format="">Todas</button><button class="catalog-pill" type="button" data-format="live">Ao vivo</button><button class="catalog-pill" type="button" data-format="recorded">Gravadas</button><button class="catalog-pill" type="button" data-format="online">Online</button><button class="catalog-pill" type="button" data-format="hybrid">Híbridas</button></div></div>
-        <div class="catalog-filter-group"><span class="catalog-filter-label">Tema de interesse</span><div class="catalog-pills" id="all-themes"></div></div>
-        <div class="catalog-filter-group"><span class="catalog-filter-label">Subtemas</span><div class="catalog-pills" id="subtopics"><span class="catalog-subtopic-hint">Escolha um tema para ver os subtemas relacionados.</span></div><button type="button" class="catalog-more-subtopics" id="more-subtopics" hidden>Ver mais</button></div>
-        <div class="catalog-filter-group"><span class="catalog-filter-label">Disponibilidade</span><div class="catalog-pills" id="availability-facets"><button class="catalog-pill is-active" type="button" data-availability="">Todas</button><button class="catalog-pill" type="button" data-availability="available">Disponíveis</button><button class="catalog-pill" type="button" data-availability="prelaunch">Pré-lançamentos</button></div></div>
-        <div class="catalog-toolbar catalog-toolbar--secondary">
-          <label class="field field--filter">Área<select id="area"><option value="">Todas as áreas</option></select></label>
-          <label class="field field--filter">Ordenar por<select id="sort"><option value="relevance">Ordem do catálogo</option><option value="title">Nome: A–Z</option><option value="area">Área: A–Z</option></select></label>
-        </div>
-        </div>
-      </details>
-
-      <div class="catalog-active-filters" id="active-filter-box" hidden><div><strong>Filtros aplicados</strong><button type="button" id="clear-filters" class="catalog-clear">Limpar tudo</button></div><div class="catalog-active-filters__chips" id="active-filter-chips"></div></div>
+<SiteLayout title="Catálogo de cursos" description="Explore o catálogo Vivaion Empresas por profissão, tema e formato, e monte o plano da sua equipe.">
+  <section class="xp-catalog-hero">
+    <div class="container">
+      <span class="eyebrow eyebrow--light">Catálogo Vivaion Empresas</span>
+      <h1>Encontre a formação certa para cada pessoa.</h1>
+      <p>Filtre por profissão e tema, abra a prévia de qualquer curso e escolha as vagas sem sair da página.</p>
     </div>
-    <div class="catalog-results-bar"><div id="catalog-count" class="catalog-meta" aria-live="polite"></div></div>
-    <a id="selection-link" class="catalog-selection-link" href="/carrinho/" hidden></a>
-    <div id="catalog-grid" class="catalog-grid" aria-live="polite"></div>
-    <button id="load-more" class="button button--outline catalog-load-more" type="button" hidden>Mostrar mais formações</button>
-    <div id="catalog-empty" class="state-panel" hidden>Nenhuma formação corresponde aos filtros selecionados.</div>
-    <div class="cta-banner" style="margin-top:49px"><div><span class="eyebrow eyebrow--light">Um investimento pensado para sua equipe</span><h2>Precisa capacitar mais de uma pessoa?</h2><p>Converse com a Vivaion sobre suas necessidades de formação e proposta corporativa.</p></div><a class="button button--light" href="/contato/">Solicitar proposta</a></div>
-  </div></section>
+  </section>
+  <div class="container">
+    <div class="xp-search">
+      <label class="xp-search__box">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span class="sr-only">Buscar no catálogo</span>
+        <input id="q" type="search" placeholder="Disfagia, TEA, oratória, saúde mental…" autocomplete="off" />
+        <span class="xp-search__count" id="count" aria-live="polite"></span>
+        <button type="button" class="button button--small button--outline facets__toggle" id="facets-open" aria-controls="facets" aria-expanded="false">Filtros</button>
+      </label>
+    </div>
+    <div class="xp-catalog">
+      <aside class="facets" id="facets" aria-label="Filtros">
+        <div class="facets__head"><strong>Refinar</strong><button type="button" class="facets__clear" id="clear">Limpar</button></div>
+        <div class="facet"><h2 class="facet__title">Tipo</h2><div class="facet-seg" id="f-kind"></div></div>
+        <div class="facet"><h2 class="facet__title">Profissão</h2><div class="facet__list" id="f-prof"></div></div>
+        <div class="facet"><h2 class="facet__title">Tema</h2><div class="facet__list" id="f-theme"></div></div>
+        <div class="facet"><h2 class="facet__title">Formato</h2><div class="facet__list" id="f-mode"></div></div>
+        <div class="facet"><h2 class="facet__title">Disponibilidade</h2><div class="facet-seg" id="f-stage"></div></div>
+        <button type="button" class="button button--primary facets__toggle" id="facets-close">Ver resultados</button>
+      </aside>
+      <section aria-label="Resultados">
+        <div class="results__bar">
+          <div class="results__chips" id="chips"></div>
+          <label class="results__sort">Ordenar<select id="sort"><option value="relevance">Relevância</option><option value="price">Menor preço</option><option value="title">Nome (A–Z)</option></select></label>
+        </div>
+        <div class="results__grid" id="grid" aria-live="polite">{Array.from({ length: 6 }).map(() => <div class="skeleton-card" aria-hidden="true"></div>)}</div>
+        <div class="results__more"><button type="button" class="button button--outline" id="more" hidden>Mostrar mais formações</button></div>
+      </section>
+    </div>
+    <div class="cta-banner cta-banner--glow" style="margin:30px 0 80px" data-reveal>
+      <div><span class="eyebrow eyebrow--light">Turma com perfis diferentes?</span><h2>Monte um plano misto.</h2><p>Combine pós-graduações, formações e cursos livres no mesmo plano: o desconto considera o total de vagas.</p></div>
+      <a class="button button--light" href="/contato/">Falar com a equipe</a>
+    </div>
+  </div>
+
+  <dialog class="drawer" id="drawer" aria-labelledby="drawer-title">
+    <div class="drawer__inner">
+      <header class="drawer__head"><button type="button" class="drawer__close" id="drawer-close" aria-label="Fechar prévia">✕</button><div class="drawer__tags" id="drawer-tags"></div><h2 id="drawer-title"></h2><p id="drawer-summary"></p></header>
+      <div class="drawer__body" id="drawer-body"></div>
+      <footer class="drawer__foot" id="drawer-foot"></footer>
+    </div>
+  </dialog>
 </SiteLayout>
 <script>
-  import { type SiteProduct } from "../data/demoCatalog";
-  type TaggedProduct = SiteProduct & { tags?: string[]; themes?: string[]; audienceRestrictions?: string | null };
-  const grid = document.querySelector<HTMLElement>("#catalog-grid");
-  const count = document.querySelector<HTMLElement>("#catalog-count");
-  const empty = document.querySelector<HTMLElement>("#catalog-empty");
-  const search = document.querySelector<HTMLInputElement>("#search");
-  const area = document.querySelector<HTMLSelectElement>("#area");
-  const sort = document.querySelector<HTMLSelectElement>("#sort");
-  const loadMore = document.querySelector<HTMLButtonElement>("#load-more");
-  const selectionLink = document.querySelector<HTMLAnchorElement>("#selection-link");
-  const moreSubtopics = document.querySelector<HTMLButtonElement>("#more-subtopics");
-  const subtopics = document.querySelector<HTMLElement>("#subtopics");
-  const activeFilterBox = document.querySelector<HTMLElement>("#active-filter-box");
-  const activeFilterChips = document.querySelector<HTMLElement>("#active-filter-chips");
-  let products: TaggedProduct[] = [];
-  let visibleLimit = 12;
-  let activeProfession = "";
-  let activeNature = "";
-  let activeTheme = "";
-  let activeSubtopic = "";
-  let activeFormat = "";
-  let activeAvailability = "";
-  let showAllSubtopics = false;
-  const pageSize = 12;
-  const selectionKey = "vivaion-empresas-cart-v1";
-  const legacySelectionKey = "vivaion-empresas-selection-v1";
-  const priceById = new Map<string, {unitPriceCents:number;priceLabel:string}>();
-  const themeLabels: Record<string, string> = {
-    "caa-comunicacao": "CAA e Comunicação Multimodal",
-    "linguagem-fala": "Linguagem, Fala e Apraxia",
-    "disfagia-alimentacao": "Disfagia e Alimentação",
-    "voz-motricidade": "Voz e Motricidade Orofacial",
-    "neurodesenvolvimento-inclusao": "Neurodesenvolvimento e Inclusão",
-    "psicologia-clinica": "Psicologia Clínica e Psicoterapias",
-    "saude-mental-dependencias": "Saúde Mental, Dependências e Trabalho",
-    "neurociencias-psicanalise": "Neurociências e Psicanálise",
-    "tecnologia-saude-digital": "Tecnologia e Saúde Digital",
-    "oratoria-profissional": "Oratória e Comunicação Profissional"
+  import { loadCatalog, searchText, normalize, matchesProfession, professions, kindLabels, modeLabels, stageLabels, themeLabel, money, percent, discountFor, courseUrl, seatStepper, whatsappUrl, el, type CatalogState, type Product } from "../lib/plan";
+
+  type Filters = { q: string; kind: string; prof: string; tema: string; formato: string; disp: string };
+  const params = new URLSearchParams(location.search);
+  const f: Filters = { q: params.get("q") ?? "", kind: params.get("tipo") ?? "", prof: params.get("prof") ?? "", tema: params.get("tema") ?? "", formato: params.get("formato") ?? "", disp: params.get("disp") ?? "" };
+  const PAGE = 12; let limit = PAGE; let state: CatalogState;
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const q = $<HTMLInputElement>("#q"); q.value = f.q;
+  const sort = $<HTMLSelectElement>("#sort");
+
+  const kindOk = (p: Product, v = f.kind) => !v || (v === "pos" ? p.kind === "pos" : p.kind !== "pos");
+  const passes = (p: Product, skip?: keyof Filters) => {
+    const terms = normalize(f.q.trim()).split(/\s+/).filter(Boolean); const text = searchText(p);
+    return (skip === "q" || terms.every((t) => text.includes(t))) && (skip === "kind" || kindOk(p)) &&
+      (skip === "prof" || !f.prof || matchesProfession(p, f.prof)) && (skip === "tema" || !f.tema || (p.themes ?? []).includes(f.tema)) &&
+      (skip === "formato" || !f.formato || p.deliveryMode === f.formato) && (skip === "disp" || !f.disp || p.commercialStage === f.disp);
   };
-  const professionTerms: Record<string, string[]> = {
-    "Fonoaudiologia": ["fono"], "Psicologia": ["psicolog"], "Psicopedagogia": ["psicopedagog"],
-    "Psicanálise": ["psicanal"], "Psiquiatria": ["psiquiatr"]
-  };
-  const kinds: Record<string, string> = { pos: "Pós-graduação", formacao: "Formação", "curso-livre": "Curso livre" };
-  const modes: Record<string, string> = { recorded: "Gravada", live: "Ao vivo", online: "Online", hybrid: "Híbrida", "in-person": "Presencial", unspecified: "Formato a confirmar" };
-  const stages: Record<string, string> = { available: "Disponível", prelaunch: "Pré-lançamento", closed: "Inscrições encerradas" };
-  const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  function readSelection() {
-    try {
-      const value = JSON.parse(localStorage.getItem(selectionKey) ?? localStorage.getItem(legacySelectionKey) ?? "[]");
-      if (!Array.isArray(value)) return [];
-      const normalized: Array<{productId:string;quantity:number}> = []; let remaining = 50;
-      for (const row of value) {
-        if (!row || typeof row.productId !== "string" || !Number.isInteger(row.quantity) || row.quantity < 1 || normalized.some((item)=>item.productId===row.productId) || remaining < 1) continue;
-        const quantity = Math.min(50,row.quantity,remaining); normalized.push({productId:row.productId,quantity}); remaining -= quantity;
-      }
-      return normalized;
-    }
-    catch { return []; }
+  const countFor = (skip: keyof Filters, test: (p: Product) => boolean) => state.products.filter((p) => passes(p, skip) && test(p)).length;
+
+  function syncUrl() {
+    const u = new URLSearchParams();
+    if (f.q) u.set("q", f.q); if (f.kind) u.set("tipo", f.kind); if (f.prof) u.set("prof", f.prof); if (f.tema) u.set("tema", f.tema); if (f.formato) u.set("formato", f.formato); if (f.disp) u.set("disp", f.disp);
+    history.replaceState(null, "", u.size ? `?${u}` : location.pathname);
   }
-  function addSelection(id: string) {
-    const selected = readSelection(); const existing = selected.find((item) => item.productId === id);
-    const total = selected.reduce((sum,item)=>sum+item.quantity,0);
-    if (total >= 50) { window.alert("O carrinho permite até 50 unidades."); return false; }
-    if (existing) existing.quantity = Math.min(50, existing.quantity + 1); else selected.push({ productId: id, quantity: 1 });
-    localStorage.setItem(selectionKey, JSON.stringify(selected)); localStorage.removeItem(legacySelectionKey);
-    window.dispatchEvent(new Event("vivaion:cart-updated")); return true;
+  function set<K extends keyof Filters>(k: K, v: string) { f[k] = f[k] === v && k !== "kind" && k !== "disp" ? "" : v; limit = PAGE; render(); }
+
+  function seg(host: string, key: "kind" | "disp", options: Array<[string, string]>) {
+    $(host).replaceChildren(...options.map(([v, label]) => el("button", { type: "button", textContent: label, attrs: { "aria-pressed": String(f[key] === v) }, onclick: () => set(key, v) })));
   }
-  function makeButton(label: string, attrs: Record<string, string>, active = false) {
-    const button = document.createElement("button"); button.type = "button"; button.className = "catalog-pill" + (active ? " is-active" : ""); button.textContent = label;
-    button.setAttribute("aria-pressed", String(active));
-    for (const [key, value] of Object.entries(attrs)) button.dataset[key] = value;
-    return button;
+  function list(host: string, key: keyof Filters, options: Array<[string, string]>, test: (p: Product, v: string) => boolean) {
+    $(host).replaceChildren(...options.map(([v, label]) => { const n = countFor(key, (p) => test(p, v)); return el("button", { type: "button", class: "facet-opt", disabled: n === 0 && f[key] !== v, attrs: { "aria-pressed": String(f[key] === v) }, onclick: () => set(key, v) }, el("span", { textContent: label }), el("small", { textContent: String(n) })); }));
   }
-  function themeButtonLabel(id: string) { return themeLabels[id] ?? id.replaceAll("-", " ").replace(/^./, (letter) => letter.toUpperCase()); }
-  function renderFacetButtons() {
-    const allThemes = document.querySelector<HTMLElement>("#all-themes");
-    if (!allThemes) return;
-    allThemes.replaceChildren();
-    const ids = [...new Set(products.flatMap((product) => product.themes ?? []))].sort((a, b) => themeButtonLabel(a).localeCompare(themeButtonLabel(b), "pt-BR"));
-    for (const id of ids) {
-      const label = themeButtonLabel(id);
-      const allButton = makeButton(label, { theme: id }, activeTheme === id); allButton.addEventListener("click", () => setTheme(activeTheme === id ? "" : id)); allThemes.append(allButton);
-    }
+
+  function card(p: Product, i: number) {
+    const price = state.prices.get(p.id);
+    const node = el("article", { class: `xp-card kind-${p.kind}`, attrs: { style: `--i:${i % PAGE}` } },
+      el("div", { class: "xp-card__top" }, el("span", { class: "xp-card__kind", textContent: kindLabels[p.kind] ?? "Formação" }),
+        el("span", { class: `xp-card__stage xp-card__stage--${p.commercialStage}`, textContent: p.commercialStage === "available" && p.deliveryMode && modeLabels[p.deliveryMode] ? modeLabels[p.deliveryMode] : stageLabels[p.commercialStage] })),
+      el("a", { href: courseUrl(p), class: "xp-card__title" }, el("h3", { textContent: p.title })),
+      el("p", { class: "xp-card__summary", textContent: p.summary }),
+      el("div", { class: "xp-card__meta" }, el("span", { textContent: `◎ ${p.audienceLabel || "Público a confirmar"}` }), p.workload ? el("span", { textContent: `◷ ${p.workload}` }) : null),
+      price && p.commercialStage === "available"
+        ? el("div", { class: "xp-card__price" }, el("small", { textContent: "em equipe, a partir de" }), el("strong", { textContent: money(Math.round(price.unitPriceCents * (10000 - discountFor(1, state)) / 10000)) }), el("s", { textContent: money(price.unitPriceCents) }))
+        : el("div", { class: "xp-card__price xp-card__price--na" }, el("strong", { textContent: p.commercialStage === "prelaunch" ? "Turma em pré-lançamento" : "Valores sob consulta" })));
+    const peek = el("button", { type: "button", class: "xp-card__peek", attrs: { "aria-label": `Prévia de ${p.title}` }, innerHTML: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>', onclick: () => openDrawer(p) });
+    const action = p.commercialStage === "available" && price ? seatStepper(p, state)
+      : el("a", { class: "button button--small button--outline xp-card__alt", href: whatsappUrl(p.commercialStage === "prelaunch" ? `Olá! Tenho interesse no pré-lançamento de ${p.title} para minha equipe.` : `Olá! Quero condições para equipe em ${p.title}.`), target: "_blank", rel: "noopener noreferrer", textContent: p.commercialStage === "prelaunch" ? "Avise-me da turma" : "Consultar valores" });
+    node.append(el("div", { class: "xp-card__actions" }, action, peek));
+    return node;
   }
-  function renderActiveFilters() {
-    if (!activeFilterBox || !activeFilterChips) return;
-    activeFilterChips.replaceChildren();
-    const filters: Array<{ label: string; clear: () => void }> = [];
-    if (search?.value.trim()) filters.push({ label: `Busca: ${search.value.trim()}`, clear: () => { if (search) search.value = ""; } });
-    if (activeProfession) filters.push({ label: activeProfession, clear: () => { activeProfession = ""; } });
-    if (activeNature) filters.push({ label: activeNature === "pos" ? "Pós-graduação" : "Cursos e formações", clear: () => { activeNature = ""; } });
-    if (activeTheme) filters.push({ label: themeButtonLabel(activeTheme), clear: () => { activeTheme = ""; activeSubtopic = ""; } });
-    if (activeSubtopic) filters.push({ label: activeSubtopic.replaceAll("-", " "), clear: () => { activeSubtopic = ""; } });
-    if (activeFormat) filters.push({ label: modes[activeFormat] ?? activeFormat, clear: () => { activeFormat = ""; } });
-    if (activeAvailability) filters.push({ label: activeAvailability === "available" ? "Disponíveis" : "Pré-lançamento", clear: () => { activeAvailability = ""; } });
-    if (area?.value) filters.push({ label: area.value, clear: () => { if (area) area.value = ""; } });
-    activeFilterBox.hidden = filters.length === 0;
-    for (const filter of filters) {
-      const chip = document.createElement("button"); chip.type = "button"; chip.className = "catalog-active-filter"; chip.textContent = `${filter.label}  ×`;
-      chip.setAttribute("aria-label", `Remover filtro ${filter.label}`);
-      chip.addEventListener("click", () => { filter.clear(); visibleLimit = pageSize; render(); });
-      activeFilterChips.append(chip);
-    }
-  }
-  function renderSubtopics() {
-    if (!subtopics) return;
-    subtopics.replaceChildren();
-    if (!activeTheme) { subtopics.innerHTML = '<span class="catalog-subtopic-hint">Escolha um tema para ver os subtemas relacionados.</span>'; if (moreSubtopics) moreSubtopics.hidden = true; return; }
-    const tags = [...new Set(products.filter((product) => (product.themes ?? []).includes(activeTheme)).flatMap((product) => product.tags ?? []))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
-    const visible = showAllSubtopics ? tags : tags.slice(0, 8);
-    for (const tag of visible) { const button = makeButton(tag.replaceAll("-", " "), { subtopic: tag }, activeSubtopic === tag); button.addEventListener("click", () => { activeSubtopic = activeSubtopic === tag ? "" : tag; render(); }); subtopics.append(button); }
-    if (moreSubtopics) { moreSubtopics.hidden = tags.length <= 8; moreSubtopics.textContent = showAllSubtopics ? "Ver menos" : "Ver mais"; }
-  }
-  function setTheme(id: string) { activeTheme = id; activeSubtopic = ""; showAllSubtopics = false; render(); }
-  function setActive(selector: string, dataKey: string, value: string) { document.querySelectorAll<HTMLElement>(selector).forEach((button) => { const active = (button.dataset[dataKey] ?? "") === value; button.classList.toggle("is-active", active); button.setAttribute("aria-pressed", String(active)); }); }
+
   function render() {
-    const query = normalize(search?.value ?? "");
-    const filtered = products.filter((item) => {
-      const searchable = normalize([item.title, item.area, item.summary, item.audienceLabel, item.audienceRestrictions ?? "", ...(item.tags ?? []), ...(item.themes ?? []).map(themeButtonLabel)].join(" "));
-      const professionText = normalize([item.audienceLabel, item.audienceRestrictions ?? "", item.area, item.title, ...(item.tags ?? [])].join(" "));
-      const professionTermsForFilter = professionTerms[activeProfession] ?? [];
-      return searchable.includes(query) && (!activeProfession || professionTermsForFilter.some((term) => professionText.includes(term))) &&
-        (!activeNature || (activeNature === "pos" ? item.kind === "pos" : item.kind !== "pos")) &&
-        (!activeTheme || (item.themes ?? []).includes(activeTheme)) && (!activeSubtopic || (item.tags ?? []).includes(activeSubtopic)) &&
-        (!activeFormat || item.deliveryMode === activeFormat) && (!activeAvailability || item.commercialStage === activeAvailability) &&
-        (!area?.value || item.area === area.value);
-    });
-    if (sort?.value === "title") filtered.sort((a,b)=>a.title.localeCompare(b.title,"pt-BR"));
-    if (sort?.value === "area") filtered.sort((a,b)=>a.area.localeCompare(b.area,"pt-BR")||a.title.localeCompare(b.title,"pt-BR"));
-    grid?.replaceChildren();
-    if (count) count.textContent = filtered.length > visibleLimit ? `Exibindo ${Math.min(visibleLimit, filtered.length)} de ${filtered.length} formações` : `${filtered.length} ${filtered.length === 1 ? "formação encontrada" : "formações encontradas"}`;
-    const selectedCount = readSelection().reduce((sum,item)=>sum+item.quantity,0);
-    if (selectionLink) { selectionLink.hidden = selectedCount === 0; selectionLink.textContent = `${selectedCount} ${selectedCount === 1 ? "unidade no carrinho" : "unidades no carrinho"} · revisar valores →`; }
-    if (empty) { empty.hidden = filtered.length !== 0; empty.textContent = products.length ? "Nenhuma formação foi encontrada. Tente outro termo ou ajuste os filtros." : "O catálogo oficial está temporariamente indisponível. Recarregue a página para tentar novamente."; }
-    if (loadMore) loadMore.hidden = filtered.length <= visibleLimit;
-    renderFacetButtons(); renderSubtopics(); renderActiveFilters();
-    setActive("[data-profession]", "profession", activeProfession); setActive("[data-nature]", "nature", activeNature);
-    setActive("[data-format]", "format", activeFormat); setActive("[data-availability]", "availability", activeAvailability);
-    for (const item of filtered.slice(0, visibleLimit)) {
-      const article = document.createElement("article"); article.className = "course-card";
-      const top = document.createElement("div"); top.className = "course-card__top";
-      const type = document.createElement("span"); type.className = "course-card__kind"; type.textContent = kinds[item.kind] ?? "Formação";
-      const status = document.createElement("span"); status.className = "course-card__stage"; status.textContent = stages[item.commercialStage] ?? "Verificar"; top.append(type, status);
-      const title = document.createElement("h3"); title.textContent = item.title;
-      const summary = document.createElement("p"); summary.textContent = item.summary;
-      const price = priceById.get(item.id);
-      const priceNode = document.createElement("p"); priceNode.className = "course-card__price";
-      if (price && item.commercialStage === "available") priceNode.textContent = `${price.priceLabel}: ${(price.unitPriceCents / 100).toLocaleString("pt-BR", {style:"currency",currency:"BRL"})}`;
-      const audience = document.createElement("small"); audience.className = "course-card__audience"; audience.textContent = item.audienceLabel ? `Público: ${item.audienceLabel}` : "Público a confirmar na página oficial";
-      const footer = document.createElement("div"); footer.className = "course-card__footer";
-      const meta = document.createElement("small"); meta.textContent = `${item.area} · ${modes[item.deliveryMode] ?? "Formato a confirmar"}`;
-      const link = document.createElement("a"); link.className = "inline-link"; link.textContent = "Ver detalhes ↗"; link.href = `/cursos/${item.kind}/${item.slug}/`; footer.append(meta, link);
-      const button = document.createElement("button"); button.type = "button"; button.className = "button button--outline button--small";
-      button.textContent = item.commercialStage === "prelaunch" ? "Tenho interesse" : item.commercialStage === "closed" ? "Consultar alternativas" : price ? "Adicionar ao carrinho +" : "Preço indisponível";
-      button.disabled = item.commercialStage === "available" && !price;
-      button.addEventListener("click", () => {
-        if (item.commercialStage === "prelaunch") { window.open(`https://wa.me/554588042562?text=${encodeURIComponent(`Olá! Tenho interesse no pré-lançamento de ${item.title}.`)}`, "_blank", "noopener,noreferrer"); return; }
-        if (item.commercialStage === "closed") { window.open(`https://wa.me/554588042562?text=${encodeURIComponent(`Olá! Tenho interesse em ${item.title}. Existem formações semelhantes disponíveis?`)}`, "_blank", "noopener,noreferrer"); return; }
-        if (!addSelection(item.id)) return; button.textContent = "Adicionado · ver carrinho →"; button.setAttribute("aria-pressed", "true");
-        if (selectionLink) { const total = readSelection().reduce((sum,row)=>sum+row.quantity,0); selectionLink.hidden = false; selectionLink.textContent = `${total} ${total === 1 ? "unidade no carrinho" : "unidades no carrinho"} · revisar valores →`; }
-      });
-      article.append(top, title, summary); if (price?.unitPriceCents) article.append(priceNode); article.append(audience, footer, button); grid?.append(article);
-    }
+    syncUrl();
+    seg("#f-kind", "kind", [["", "Todas"], ["pos", "Pós"], ["other", "Cursos"]]);
+    seg("#f-stage", "disp", [["", "Todas"], ["available", "Abertas"], ["prelaunch", "Em breve"]]);
+    list("#f-prof", "prof", professions.map((p) => [p.id, p.label]), (p, v) => matchesProfession(p, v));
+    const themes = [...new Set(state.products.flatMap((p) => p.themes ?? []))].sort((a, b) => themeLabel(a).localeCompare(themeLabel(b), "pt-BR"));
+    list("#f-theme", "tema", themes.map((t) => [t, themeLabel(t)]), (p, v) => (p.themes ?? []).includes(v));
+    const modes = [...new Set(state.products.map((p) => p.deliveryMode).filter((m): m is string => !!m && !!modeLabels[m]))];
+    list("#f-mode", "formato", modes.map((m) => [m, modeLabels[m]]), (p, v) => p.deliveryMode === v);
+
+    let results = state.products.filter((p) => passes(p));
+    if (sort.value === "title") results.sort((a, b) => a.title.localeCompare(b.title, "pt-BR"));
+    if (sort.value === "price") results.sort((a, b) => (state.prices.get(a.id)?.unitPriceCents ?? Infinity) - (state.prices.get(b.id)?.unitPriceCents ?? Infinity));
+    $("#count").textContent = `${results.length} ${results.length === 1 ? "formação" : "formações"}`;
+    const grid = $("#grid");
+    grid.replaceChildren(...results.slice(0, limit).map(card));
+    if (!results.length) grid.append(el("div", { class: "results__empty" }, el("strong", { textContent: "Nenhuma formação com esses filtros." }), el("p", { textContent: "Remova um filtro ou tente outro termo. Também podemos indicar opções para a sua equipe." }), el("a", { class: "inline-link", href: "/contato/", textContent: "Pedir indicação à equipe →" })));
+    $("#more").hidden = results.length <= limit;
+
+    const chips: Array<[string, () => void]> = [];
+    if (f.q) chips.push([`“${f.q}”`, () => { f.q = ""; q.value = ""; }]);
+    if (f.kind) chips.push([f.kind === "pos" ? "Pós-graduações" : "Cursos e formações", () => (f.kind = "")]);
+    if (f.prof) chips.push([professions.find((p) => p.id === f.prof)?.label ?? f.prof, () => (f.prof = "")]);
+    if (f.tema) chips.push([themeLabel(f.tema), () => (f.tema = "")]);
+    if (f.formato) chips.push([modeLabels[f.formato] ?? f.formato, () => (f.formato = "")]);
+    if (f.disp) chips.push([f.disp === "available" ? "Turmas abertas" : "Em breve", () => (f.disp = "")]);
+    $("#chips").replaceChildren(...chips.map(([label, clear]) => el("button", { type: "button", class: "results__chip", textContent: `${label} ✕`, attrs: { "aria-label": `Remover filtro ${label}` }, onclick: () => { clear(); limit = PAGE; render(); } })));
   }
-  async function loadCatalog() {
+
+  /* ---------- quick view ---------- */
+  const drawer = $<HTMLDialogElement>("#drawer");
+  async function openDrawer(p: Product) {
+    $("#drawer-title").textContent = p.title; $("#drawer-summary").textContent = p.summary;
+    $("#drawer-tags").replaceChildren(...[kindLabels[p.kind], p.deliveryMode && modeLabels[p.deliveryMode], stageLabels[p.commercialStage]].filter(Boolean).map((t) => el("span", { textContent: String(t) })));
+    const body = $("#drawer-body");
+    body.replaceChildren(el("div", { class: "drawer__facts" },
+      el("div", {}, el("small", { textContent: "Área" }), el("strong", { textContent: p.area })),
+      el("div", {}, el("small", { textContent: "Indicado para" }), el("strong", { textContent: p.audienceLabel || "A confirmar" })),
+      p.workload ? el("div", {}, el("small", { textContent: "Carga horária" }), el("strong", { textContent: p.workload })) : null,
+      p.audienceRestrictions ? el("div", {}, el("small", { textContent: "Requisito" }), el("strong", { textContent: p.audienceRestrictions })) : null),
+      el("div", { class: "skeleton-card", attrs: { style: "height:160px", "aria-hidden": "true" } }));
+    const price = state.prices.get(p.id); const foot = $("#drawer-foot");
+    foot.replaceChildren(...[
+      price && p.commercialStage === "available" ? el("div", { class: "drawer__price" }, el("div", {}, el("small", { textContent: "Preço à vista por vaga" }), el("br"), el("strong", { textContent: money(price.unitPriceCents) })), el("small", { textContent: `em equipe a partir de ${percent(discountFor(1, state))} off` })) : null,
+      el("div", { class: "drawer__row" }, price && p.commercialStage === "available" ? seatStepper(p, state) : null, el("a", { class: "button button--small button--outline", href: courseUrl(p), textContent: "Página completa →" }))].filter((n): n is HTMLDivElement => !!n));
+    drawer.showModal(); document.documentElement.classList.add("is-locked");
     try {
-      const pricesResponse = await fetch("/api/commercial/catalog", {headers:{Accept:"application/json"}});
-      if (pricesResponse.ok) { const pricing = await pricesResponse.json(); for (const row of pricing.products ?? []) priceById.set(row.productId,{unitPriceCents:row.unitPriceCents,priceLabel:row.priceLabel}); }
-      const response = await fetch("/api/catalog", { headers: { Accept: "application/json" } }); if (!response.ok) throw new Error("Catalog unavailable");
-      const data: unknown = await response.json(); if (!data || typeof data !== "object" || !("products" in data) || !Array.isArray(data.products) || !data.products.length) throw new Error("Catalog pending");
-      products = data.products.filter((value: unknown): value is TaggedProduct => !!value && typeof value === "object" && "title" in value && typeof value.title === "string" && "canonicalUrl" in value && typeof value.canonicalUrl === "string" && "kind" in value && typeof value.kind === "string") as TaggedProduct[];
-      if (area) { for (const value of [...new Set(products.map((product) => product.area))].filter(Boolean).sort((a,b)=>a.localeCompare(b,"pt-BR"))) { const option = document.createElement("option"); option.value = value; option.textContent = value; area.append(option); } }
-    } catch { products = []; }
-    render();
+      const r = await fetch(`/api/courses/${p.kind}/${p.slug}`, { headers: { Accept: "application/json" } });
+      const data = r.ok ? await r.json() : null; const modules: Array<{ title: string }> = data?.academic?.modules ?? []; const people: Array<{ name: string }> = data?.academic?.professors ?? [];
+      body.lastElementChild?.remove();
+      if (modules.length) body.append(el("section", { class: "drawer__section" }, el("h3", { textContent: `Percurso · ${modules.length} módulos` }), el("ol", { class: "drawer__modules" }, ...modules.slice(0, 8).map((m) => el("li", { textContent: m.title })), modules.length > 8 ? el("li", { textContent: `+ ${modules.length - 8} módulos na página completa` }) : null)));
+      if (people.length) body.append(el("section", { class: "drawer__section" }, el("h3", { textContent: "Docentes" }), el("div", { class: "drawer__people" }, ...people.map((x) => el("span", { textContent: x.name, data: { initials: x.name.split(/\s+/).filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join("").toUpperCase() } })))));
+      if (!modules.length && !people.length) body.append(el("p", { class: "notice notice--info", textContent: "A matriz e a equipe docente ainda não foram publicadas. Veja a página oficial para novidades." }));
+    } catch { body.lastElementChild?.remove(); }
   }
-  document.querySelectorAll<HTMLButtonElement>("[data-profession]").forEach((button) => button.addEventListener("click", () => { activeProfession = button.dataset.profession ?? ""; visibleLimit = pageSize; render(); }));
-  document.querySelectorAll<HTMLButtonElement>("[data-nature]").forEach((button) => button.addEventListener("click", () => { activeNature = button.dataset.nature ?? ""; visibleLimit = pageSize; render(); }));
-  document.querySelectorAll<HTMLButtonElement>("[data-format]").forEach((button) => button.addEventListener("click", () => { activeFormat = button.dataset.format ?? ""; visibleLimit = pageSize; render(); }));
-  document.querySelectorAll<HTMLButtonElement>("[data-availability]").forEach((button) => button.addEventListener("click", () => { activeAvailability = button.dataset.availability ?? ""; visibleLimit = pageSize; render(); }));
-  document.querySelectorAll<HTMLButtonElement>("[data-query]").forEach((button) => button.addEventListener("click", () => { if (search) search.value = button.dataset.query ?? ""; visibleLimit = pageSize; render(); search?.focus(); }));
-  search?.addEventListener("input", () => { visibleLimit = pageSize; render(); }); area?.addEventListener("change", render); sort?.addEventListener("change", render);
-  moreSubtopics?.addEventListener("click", () => { showAllSubtopics = !showAllSubtopics; renderSubtopics(); });
-  loadMore?.addEventListener("click", () => { visibleLimit += pageSize; render(); });
-  document.querySelector<HTMLButtonElement>("#clear-filters")?.addEventListener("click", () => { activeProfession = activeNature = activeTheme = activeSubtopic = activeFormat = activeAvailability = ""; showAllSubtopics = false; if (search) search.value = ""; if (area) area.value = ""; if (sort) sort.value = "relevance"; visibleLimit = pageSize; render(); });
-  loadCatalog();
+  const closeDrawer = () => drawer.close();
+  $("#drawer-close").addEventListener("click", closeDrawer);
+  drawer.addEventListener("click", (e) => { if (e.target === drawer) closeDrawer(); });
+  drawer.addEventListener("close", () => document.documentElement.classList.remove("is-locked"));
+
+  /* ---------- mobile facets ---------- */
+  const facets = $("#facets");
+  const toggleFacets = (open: boolean) => { facets.classList.toggle("is-open", open); $("#facets-open").setAttribute("aria-expanded", String(open)); };
+  $("#facets-open").addEventListener("click", (e) => { e.preventDefault(); toggleFacets(true); });
+  $("#facets-close").addEventListener("click", () => toggleFacets(false));
+
+  let debounce = 0;
+  q.addEventListener("input", () => { clearTimeout(debounce); debounce = window.setTimeout(() => { f.q = q.value.trim(); limit = PAGE; render(); }, 120); });
+  sort.addEventListener("change", render);
+  $("#more").addEventListener("click", () => { limit += PAGE; render(); });
+  $("#clear").addEventListener("click", () => { Object.assign(f, { q: "", kind: "", prof: "", tema: "", formato: "", disp: "" }); q.value = ""; limit = PAGE; render(); });
+
+  loadCatalog().then((s) => { state = s; render(); }).catch(() => {
+    $("#grid").replaceChildren(el("div", { class: "results__empty" }, el("strong", { textContent: "O catálogo está temporariamente indisponível." }), el("p", { textContent: "Recarregue a página em instantes." })));
+  });
 </script>

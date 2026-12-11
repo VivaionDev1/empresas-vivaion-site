@@ -10,7 +10,7 @@ const authEnabled = isLive || import.meta.env.PUBLIC_EMAIL_ACTIONS_ENABLED === "
       {authEnabled ? <form id="resend-form" class="form-grid"><label class="field field--wide">E-mail cadastrado<input type="email" name="email" required autocomplete="email" maxlength="254" /></label>
         <div id="resend-status" class="form-feedback" role="status" aria-live="polite"></div>
         <div class="form-submit"><a class="inline-link" href="/entrar/">Voltar ao login</a><button type="submit" class="button button--primary">Solicitar link</button></div>
-      </form> : <div class="notice notice--info">Nenhum dado de conta será solicitado nesta prévia. <a href="/catalogo/" class="inline-link">Voltar ao catálogo →</a></div>}
+      </form> : <div class="notice notice--info">A área da empresa abre em breve. <a href="/catalogo/" class="inline-link">Voltar ao catálogo →</a></div>}
     </div>
   </div></section>
 </SiteLayout>

@@ -5,7 +5,7 @@ const authEnabled = isLive || import.meta.env.PUBLIC_AUTH_ENABLED === "true";
 ---
 <SiteLayout title="Entrar" description="Acesse a área da sua empresa na Vivaion Empresas." noindex>
   <section class="section"><div class="container auth-layout">
-    <div class="auth-aside"><span class="eyebrow">Sua área empresarial</span><h2>Bem-vindo de volta à área da sua empresa.</h2><p>Consulte a situação do cadastro e, quando habilitado, acompanhe propostas, matrículas e vagas da sua organização.</p><div class="auth-benefits"><span>Identidade empresarial verificada</span><span>Acesso restrito à organização</span><span>Visibilidade sobre solicitações</span></div><div class="auth-plan" id="login-plan" hidden></div></div>
+    <div class="auth-aside"><span class="eyebrow">Sua área empresarial</span><h2>Bem-vindo de volta à área da sua empresa.</h2><p>Consulte a situação do cadastro e, quando habilitado, acompanhe propostas, matrículas e vagas da sua organização.</p><div class="auth-benefits"><span>Identidade empresarial verificada</span><span>Acesso restrito à organização</span><span>Visibilidade sobre solicitações</span></div><div class="auth-plan" id="login-plan" data-auth={authEnabled ? "on" : "off"} hidden></div></div>
     <div class="form-panel"><h2>Entrar na sua conta</h2><p>Informe o CNPJ da empresa e os dados da sua conta autorizada.</p>
       {authEnabled ? <form id="login-form" class="form-grid">
         <label class="field field--wide">CNPJ da empresa<input name="cnpj" required minlength="14" maxlength="22" placeholder="00.000.000/0000-00 ou formato alfanumérico" autocapitalize="characters" autocomplete="organization" /></label>
@@ -13,7 +13,7 @@ const authEnabled = isLive || import.meta.env.PUBLIC_AUTH_ENABLED === "true";
         <label class="field field--wide">Senha<input name="password" type="password" required autocomplete="current-password" /></label>
         <div id="login-feedback" class="form-feedback" role="status" aria-live="polite"></div>
         <div class="form-submit"><div><a class="inline-link" href="/cadastro/">Ainda não tenho uma conta</a><br /><a class="inline-link" href="/recuperar-acesso/">Esqueci minha senha</a></div><button type="submit" class="button button--primary">Entrar <span aria-hidden="true">→</span></button></div>
-      </form> : <div class="notice notice--info"><p>O acesso empresarial ainda está em homologação. Nenhuma conta ou senha será solicitada nesta prévia.</p><a class="button button--primary" href="https://wa.me/554588042562?text=Ol%C3%A1%2C%20quero%20conversar%20sobre%20capacita%C3%A7%C3%A3o%20para%20minha%20empresa." target="_blank" rel="noopener noreferrer">Conversar com a equipe →</a><p style="margin:18px 0 0"><a class="inline-link" href="/catalogo/">Continuar explorando o catálogo</a></p></div>}
+      </form> : <div class="notice notice--info"><p>A área da empresa abre em breve. Enquanto isso, a equipe Vivaion monta a proposta com você pelo WhatsApp.</p><a class="button button--primary" href="https://wa.me/554588042562?text=Ol%C3%A1%2C%20quero%20conversar%20sobre%20capacita%C3%A7%C3%A3o%20para%20minha%20empresa." target="_blank" rel="noopener noreferrer">Conversar com a equipe →</a><p style="margin:18px 0 0"><a class="inline-link" href="/catalogo/">Continuar explorando o catálogo</a></p></div>}
     </div>
   </div></section>
 </SiteLayout>
@@ -21,7 +21,7 @@ const authEnabled = isLive || import.meta.env.PUBLIC_AUTH_ENABLED === "true";
   import { planUnits } from "../lib/plan";
   const units = planUnits();
   const planBox = document.querySelector<HTMLElement>("#login-plan");
-  if (planBox && units) { planBox.hidden = false; planBox.append(`Você tem `, Object.assign(document.createElement("strong"), { textContent: `${units} ${units === 1 ? "vaga" : "vagas"}` }), ` no plano da equipe. Entre para transformá-lo em proposta.`); }
+  if (planBox && units) { planBox.hidden = false; planBox.append(`Você tem `, Object.assign(document.createElement("strong"), { textContent: `${units} ${units === 1 ? "vaga" : "vagas"}` }), planBox.dataset.auth === "on" ? ` no plano da equipe. Entre para transformá-lo em proposta.` : ` no plano da equipe. Revise o plano e envie à equipe pelo WhatsApp.`); }
   const form = document.querySelector<HTMLFormElement>("#login-form");
   const feedback = document.querySelector<HTMLElement>("#login-feedback");
   form?.addEventListener("submit", async (event) => {
